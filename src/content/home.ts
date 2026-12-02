@@ -49,6 +49,7 @@ export const hero = parseContent("hero", Hero, {
     url: "https://www.youtube.com/watch?v=qL6Ux7qhCzc",
     button: "Watch the intro",
     ariaLabel: "Watch the 2-minute intro video",
+    close: "Close the video",
   },
 });
 

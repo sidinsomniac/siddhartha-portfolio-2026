@@ -1,12 +1,11 @@
 // Zod schemas for every piece of copy on the site. Content modules call parseContent(), so a
 // missing field, a bad link or (in strict mode) a leftover [placeholder] fails the build.
 import { z } from "zod";
+import { isPlaceholder, PLACEHOLDER_PATTERN } from "./placeholder.ts";
 
 // ---------- Placeholders ----------
 
-/** Anything in [square brackets] is a placeholder Siddhartha still has to fill. */
-export const PLACEHOLDER_PATTERN = /\[[^\]\n]+\]/;
-export const isPlaceholder = (s: string) => /^\[[^\]\n]+\]$/.test(s.trim());
+export { isPlaceholder, PLACEHOLDER_PATTERN };
 
 /** Paths (like `hero.ctas.resume.href`) of every string that still holds a placeholder. */
 export function findPlaceholders(value: unknown, path = ""): string[] {
@@ -157,6 +156,7 @@ export const Hero = z.object({
     url: YouTubeUrl.optional(),
     button: Text,
     ariaLabel: Text,
+    close: Text,
   }),
 });
 

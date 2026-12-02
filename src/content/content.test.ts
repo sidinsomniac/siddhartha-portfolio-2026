@@ -52,7 +52,7 @@ test("media is an image with alt text, or a bracketed placeholder", () => {
 
 test("hero intro video URL is optional, and must be a YouTube video when set", () => {
   const shape = Hero.shape.intro;
-  const base = { button: "Watch the intro", ariaLabel: "Watch the intro video" };
+  const base = { button: "Watch the intro", ariaLabel: "Watch the intro video", close: "Close the video" };
   assert.ok(shape.safeParse(base).success);
   assert.ok(shape.safeParse({ ...base, url: "https://www.youtube.com/watch?v=qL6Ux7qhCzc" }).success);
   for (const bad of ["not a url", "https://vimeo.com/123", "http://www.youtube.com/watch?v=qL6Ux7qhCzc", "https://youtube.com/watch?v=short"])
