@@ -12,5 +12,5 @@ export default defineConfig([
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
     },
   },
-  globalIgnores([".next/**", "out/**", "next-env.d.ts", "docs/**", "design/**"]),
+  globalIgnores([".next/**", "out/**", "next-env.d.ts", "worker-configuration.d.ts", "docs/**", "design/**"]),
 ]);

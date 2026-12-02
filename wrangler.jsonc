@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "siddhartha-portfolio-2026",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    // next build (output: 'export') writes the static site to out/.
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    // Only API routes reach the Worker code; everything else is served as a static file.
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "SITE_ORIGIN": "http://localhost:8787"
+  },
+  "observability": { "enabled": true }
+}

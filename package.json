@@ -13,9 +13,11 @@
     "prebuild": "npm run tokens",
     "tokens": "node scripts/tokens.ts",
     "tokens:check": "node scripts/tokens.ts --check",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+    "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
+    "pretypecheck": "wrangler types",
+    "preview": "wrangler dev --port 8787"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -29,6 +31,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.170.0"
   }
 }
