@@ -95,3 +95,39 @@ button, input, textarea, select {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Layout and text rhythm ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding-inline: var(--wrap-pad);
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p, li, blockquote, figcaption {
+  text-wrap: pretty;
+}
+
+/* ---------- Browser surfaces, themed from the palette ---------- */
+
+html {
+  caret-color: var(--cyan);
+  accent-color: var(--cyan);
+  scrollbar-color: var(--border-strong) var(--bg-deep);
+}
+
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+a:where(:not([class])) {
+  text-decoration: underline;
+  text-decoration-color: var(--cyan-tint-45);
+  text-underline-offset: 0.2em;
+}
