@@ -4,6 +4,11 @@ CLAUDE.md
 docs/
 design/*
 !design/tokens.json
+# Impeccable (design skill): its context files and local config
+.impeccable/
+PRODUCT.md
+DESIGN.md
+DESIGN.*
 
 # Dependencies and build output
 node_modules/
