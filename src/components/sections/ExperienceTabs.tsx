@@ -19,14 +19,15 @@ type Role = {
   chips: string[];
 };
 
-function RoleBody({ role }: { role: Role }) {
+/** In the accordion the summary already names the company and dates, so the body skips them. */
+function RoleBody({ role, compact }: { role: Role; compact?: boolean }) {
   return (
     <>
       <h3 className={s.roleTitle}>
         {role.title}
-        <span>{["", role.companyFull].join(" · ")}</span>
+        {!compact && <span>{["", role.companyFull].join(" · ")}</span>}
       </h3>
-      <p className={ui.meta}>{[role.dates, role.place].join(" · ")}</p>
+      <p className={cx(ui.meta, s.rolePlace)}>{compact ? role.place : [role.dates, role.place].join(" · ")}</p>
       <p className={s.roleSummary}>{role.summary}</p>
       <ul className={s.bullets}>
         {role.bullets.map((b) => (
@@ -102,19 +103,22 @@ export function ExperienceTabs({ roles, label }: { roles: Role[]; label: string 
             </button>
           ))}
         </div>
-        {roles.map((r, i) => (
-          <div
-            key={r.id}
-            role="tabpanel"
-            id={`panel-${r.id}`}
-            aria-labelledby={`tab-${r.id}`}
-            tabIndex={0}
-            hidden={i !== current}
-            className={cx(ui.card, s.panel)}
-          >
-            <RoleBody role={r} />
-          </div>
-        ))}
+        {/* All panels share one grid cell: the tallest sets the height, so switching never shifts the page */}
+        <div className={s.panels}>
+          {roles.map((r, i) => (
+            <div
+              key={r.id}
+              role="tabpanel"
+              id={`panel-${r.id}`}
+              aria-labelledby={`tab-${r.id}`}
+              tabIndex={i === current ? 0 : -1}
+              inert={i !== current}
+              className={cx(ui.card, s.panel)}
+            >
+              <RoleBody role={r} />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className={s.accordion}>
@@ -128,7 +132,7 @@ export function ExperienceTabs({ roles, label }: { roles: Role[]; label: string 
               <Icon name="arrowRight" size={18} />
             </summary>
             <div>
-              <RoleBody role={r} />
+              <RoleBody role={r} compact />
             </div>
           </details>
         ))}

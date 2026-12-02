@@ -9,7 +9,7 @@
   list-style: none;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  background: rgb(22 25 30 / 0.6);
+  background: var(--surface-translucent);
 }
 
 .stats > li {
@@ -86,7 +86,7 @@
 /* The Fix Moment: a problem line that resolves into the calm heading as it scrolls in */
 .fix {
   margin-bottom: var(--space-3);
-  font-size: 20px;
+  font-size: var(--type-title-size);
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink-muted);
@@ -100,13 +100,14 @@
     .fix {
       animation: fix-resolve linear both;
       animation-timeline: view();
-      animation-range: entry 40% cover 40%;
+      animation-range: cover 25% cover 50%;
     }
 
-    .fixHeading {
+    /* On the h2 itself: the heading sets its own resting split, so a wrapper would never reach it */
+    .fixHeading h2 {
       animation: fix-settle linear both;
       animation-timeline: view();
-      animation-range: entry 50% cover 45%;
+      animation-range: cover 30% cover 55%;
     }
   }
 }
@@ -375,17 +376,30 @@
   color: var(--ink-muted);
 }
 
-.panel {
+.panels {
   flex: 999 1 560px;
   min-width: 0;
-  min-height: 480px;
+  display: grid;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  min-width: 0;
   padding: var(--space-8);
+}
+
+.panel[inert] {
+  visibility: hidden;
 }
 
 .roleTitle {
   font-size: var(--type-title-size);
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+.rolePlace {
+  margin-top: var(--space-1);
 }
 
 .roleTitle > span {
@@ -632,6 +646,7 @@
   }
 
   .stats > li:last-child {
+    grid-column: span 2;
     border-bottom: 0;
   }
 
@@ -702,7 +717,4 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .stats > li:last-child {
-    grid-column: span 2;
-  }
 }

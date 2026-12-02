@@ -30,7 +30,7 @@
 }
 
 .primary:hover {
-  box-shadow: 0 0 0 6px var(--cyan-tint-16), 0 8px 32px rgb(34 211 238 / 0.3);
+  box-shadow: 0 0 0 6px var(--cyan-tint-16), 0 8px 32px color-mix(in srgb, var(--cyan) 30%, transparent);
   transform: translateY(-1px);
 }
 
@@ -48,7 +48,7 @@
 .frosted {
   height: 44px;
   padding: 0 var(--space-4) 0 var(--space-3);
-  background: rgb(14 16 19 / 0.86);
+  background: var(--panel-frosted);
   border-color: var(--cyan-tint-35);
   color: var(--ink);
   font-size: 14px;

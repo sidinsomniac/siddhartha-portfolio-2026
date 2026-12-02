@@ -18,12 +18,20 @@
 }
 
 .brand {
+  position: relative;
   padding-bottom: 3px;
   border-bottom: 2px solid var(--cyan);
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+/* A 44px tap area without moving the underline off the word */
+.brand::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px -10px;
 }
 
 .right {
