@@ -165,9 +165,10 @@ export const Stats = z.object({
   items: z.array(z.object({ value: Text, star: z.boolean().default(false), label: Text })).min(1),
 });
 
+/** Where the work was done, kept apart from what shipped, so employers never read as clients. */
 export const BuiltFor = z.object({
   label: Text,
-  items: z.array(z.object({ name: Text, note: Text.optional() })).min(1),
+  groups: z.array(z.object({ label: Text, items: z.array(Text).min(1) })).min(1),
 });
 
 const Status = z.object({ kind: z.enum(["live", "progress"]), label: Text });
@@ -209,7 +210,9 @@ export const Work = z.object({
 export const HowIWork = z.object({
   header: SectionHeader,
   steps: z.array(z.object({ glyph: Glyph, title: Text, text: Text, chips: z.array(Text) })).length(4),
-  promises: z.array(Text).min(1),
+  /** The staged problem line ("the Fix Moment") that settles into the calm heading. */
+  fixMoment: Text,
+  promises: z.object({ label: Text, items: z.array(Text).min(1) }),
   proof: RichText,
 });
 
@@ -270,6 +273,8 @@ export const Contact = z.object({
     email: Field,
     message: Field,
     defaultPlaceholder: Text,
+    optional: Text,
+    requiredNote: Text,
     submit: Text,
     sending: Text,
     success: Text.refine((v) => v.includes("{name}"), "success message must contain {name}"),
