@@ -3,6 +3,9 @@
   "name": "siddhartha-portfolio-2026",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-25",
+  // Served on <name>.<subdomain>.workers.dev; PR previews on pr-<n>-<name>.<subdomain>.workers.dev.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     // next build (output: 'export') writes the static site to out/.
     "directory": "./out",

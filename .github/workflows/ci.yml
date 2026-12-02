@@ -1,5 +1,11 @@
 name: CI
 
+# ci       every PR and push to main: npm run verify (NDA, tokens, lint, types, unit, build, Playwright + axe)
+# preview  PRs from this repo: uploads the tested build as a Cloudflare preview version,
+#          comments the preview URL and the 1440/390 screenshots on the PR
+# deploy   pushes to main: launch-check (no placeholders) then wrangler deploy
+# preview and deploy skip with a warning until the Cloudflare secrets exist.
+
 on:
   pull_request:
   push:
@@ -12,6 +18,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  WRANGLER_SEND_METRICS: "false"
+
 jobs:
   ci:
     name: ci
@@ -19,7 +28,6 @@ jobs:
     timeout-minutes: 20
     env:
       CI: "true"
-      WRANGLER_SEND_METRICS: "false"
       # Client names under NDA, one per line. Never echoed: scripts/nda.ts reports term numbers only.
       NDA_DENYLIST: ${{ secrets.NDA_DENYLIST }}
     steps:
@@ -61,3 +69,127 @@ jobs:
           path: artifacts/screenshots/
           if-no-files-found: ignore
           retention-days: 14
+
+      # The preview job deploys exactly the build these tests ran against.
+      - name: Upload built site
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: out/
+          retention-days: 3
+
+  preview:
+    name: preview
+    needs: ci
+    # Secrets are not available to PRs from forks.
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes screenshots to the pr-assets branch
+      pull-requests: write # posts the preview comment
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check Cloudflare secrets
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set: no preview deployed."
+          fi
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        run: npm ci
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: out/
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+          path: artifacts/screenshots/
+
+      - name: Upload preview version
+        id: upload
+        if: ${{ steps.cf.outputs.ready == 'true' }}
+        run: |
+          npx wrangler versions upload --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}" 2>&1 | tee wrangler.log
+          url=$(grep -oE 'https://pr-[0-9]+-[A-Za-z0-9.-]+\.workers\.dev' wrangler.log | head -1 || true)
+          [ -n "$url" ] || url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' wrangler.log | head -1 || true)
+          [ -n "$url" ] || { echo "::error::No preview URL in the wrangler output."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment preview URL and screenshots
+        if: ${{ steps.cf.outputs.ready == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+        run: bash .github/scripts/preview-comment.sh
+
+  deploy:
+    name: deploy
+    needs: ci
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CI: "true"
+      NDA_DENYLIST: ${{ secrets.NDA_DENYLIST }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check Cloudflare secrets
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set: nothing deployed."
+          fi
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        run: npm ci
+
+      # NDA scan + strict build (fails on any [placeholder]) + placeholder scan of out/
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        run: npm run launch-check
+
+      - if: ${{ steps.cf.outputs.ready == 'true' }}
+        run: npx wrangler deploy --message "main at ${GITHUB_SHA::7}"
