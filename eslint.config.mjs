@@ -12,5 +12,19 @@ export default defineConfig([
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
     },
   },
-  globalIgnores([".next/**", "out/**", "next-env.d.ts", "worker-configuration.d.ts", "docs/**", "design/**"]),
+  globalIgnores([
+    // Build and tool output
+    ".next/**",
+    "out/**",
+    ".wrangler/**",
+    "artifacts/**",
+    "test-results/**",
+    "playwright-report/**",
+    // Generated
+    "next-env.d.ts",
+    "worker-configuration.d.ts",
+    // Local-only handoff files
+    "docs/**",
+    "design/**",
+  ]),
 ]);
