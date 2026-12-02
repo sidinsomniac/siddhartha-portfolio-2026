@@ -1,6 +1,7 @@
 import { builtFor, credentials, experience, howIWork, reviews, skills, stats } from "@/content/home.ts";
 import { GLYPH_ICON, Icon } from "@/components/ui/Icon.tsx";
 import { RichText } from "@/components/ui/RichText.tsx";
+import { SwipeList } from "@/components/ui/SwipeList.tsx";
 import { Chips, cx, Kicker, SectionHeading, TextLink, ui } from "@/components/ui/primitives.tsx";
 import { ExperienceTabs } from "./ExperienceTabs.tsx";
 import s from "./sections.module.css";
@@ -97,7 +98,7 @@ export function Reviews() {
           <p className={s.reviewSummary}>{reviews.summary}</p>
           <p className={s.period}>{reviews.period}</p>
         </div>
-        <ul className={s.quotes} tabIndex={0} aria-label={header.title.text}>
+        <SwipeList className={s.quotes} aria-label={header.title.text}>
           {quotes.map((q, i) => (
             <li key={q.text}>
               <figure className={cx(ui.card, s.quote)}>
@@ -110,7 +111,7 @@ export function Reviews() {
               </figure>
             </li>
           ))}
-        </ul>
+        </SwipeList>
       </div>
     </section>
   );

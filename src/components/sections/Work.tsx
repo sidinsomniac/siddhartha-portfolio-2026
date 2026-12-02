@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { work } from "@/content/home.ts";
 import type { FeaturedProject, MoreBuild, Visual as VisualSchema } from "@/content/schema.ts";
 import { Icon } from "@/components/ui/Icon.tsx";
+import { SwipeList } from "@/components/ui/SwipeList.tsx";
 import { Chips, cx, MediaFrame, SectionHeading, TextLink, ui, WindowFrame } from "@/components/ui/primitives.tsx";
 import s from "./work.module.css";
 
@@ -194,14 +195,13 @@ export function Work() {
         {more.title}
       </h3>
       <p className={s.moreLede}>{more.lede}</p>
-      {/* On phones this list scrolls sideways, so it takes focus for keyboard scrolling */}
-      <ul className={s.more} tabIndex={0} aria-labelledby="more-title">
+      <SwipeList className={s.more} aria-labelledby="more-title">
         {more.items.map((m, i) => (
           <li key={m.title}>
             <MoreCard m={m} index={i} total={more.items.length} />
           </li>
         ))}
-      </ul>
+      </SwipeList>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { experience, hero } from "../src/content/home.ts";
+import { contact, experience, hero } from "../src/content/home.ts";
 
 const YOUTUBE = /youtube|ytimg|googlevideo/;
 const isPaused = (page: Page) => page.locator("#top video").evaluate((v: HTMLVideoElement) => v.paused);
@@ -88,4 +88,24 @@ test.describe("experience", () => {
     await expect(details.first()).toHaveAttribute("open", "");
     await expect(page.getByRole("tablist")).toBeHidden();
   });
+});
+
+test("swipe rows take keyboard focus only when they scroll", async ({ page, isMobile }) => {
+  await page.goto("/");
+  for (const list of [page.locator("#work ul[aria-labelledby='more-title']"), page.locator("#reviews ul[aria-label]")]) {
+    if (isMobile) await expect(list).toHaveAttribute("tabindex", "0");
+    else await expect(list).not.toHaveAttribute("tabindex", /.*/);
+  }
+});
+
+test("until sending exists, a submit keeps the message and says to email instead", async ({ page }) => {
+  await page.goto("/");
+  const form = page.getByRole("form", { name: contact.form.label });
+  await form.getByLabel(contact.form.name.label).fill("Test Person");
+  await form.getByLabel(contact.form.email.label).fill("test@example.com");
+  await form.getByLabel(contact.form.message.label).fill("Hello");
+  await form.getByRole("button", { name: contact.form.submit }).click();
+  await expect(form.getByRole("alert")).toHaveText(contact.form.error);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(form.getByLabel(contact.form.message.label)).toHaveValue("Hello");
 });

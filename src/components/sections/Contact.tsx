@@ -60,6 +60,7 @@ export function Contact() {
           message={form.message}
           defaultPlaceholder={form.defaultPlaceholder}
           submit={form.submit}
+          error={form.error}
         />
       </div>
     </section>

@@ -224,6 +224,17 @@ textarea.input {
   border: 0;
 }
 
+.error {
+  color: var(--red-soft);
+  font-size: var(--type-label-size);
+}
+
+/* Kept rendered (live regions announce more reliably when they already exist); while empty it
+   cancels the form gap so it takes no space */
+.error:empty {
+  margin-top: -20px;
+}
+
 @media (max-width: 720px) {
   .inner {
     gap: var(--space-12);
