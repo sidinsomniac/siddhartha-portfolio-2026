@@ -17,7 +17,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
     "pretypecheck": "wrangler types",
-    "preview": "wrangler dev --port 8787"
+    "preview": "wrangler dev --port 8787",
+    "test:e2e": "playwright test",
+    "verify": "npm run tokens:check && npm run lint && npm run typecheck && npm run test:unit && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -26,6 +28,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
