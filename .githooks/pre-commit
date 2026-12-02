@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commits whose staged files name a client under NDA (scripts/nda.ts).
+exec node scripts/nda.ts --staged
