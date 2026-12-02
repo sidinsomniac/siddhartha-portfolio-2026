@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
+import { display, mono, sans } from "./fonts";
+import "@/styles/tokens.css";
+import "@/styles/site.css";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: site.meta.title,
@@ -9,8 +13,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body>
+        <a className="skip-link" href="#main">
+          {site.skipLink}
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

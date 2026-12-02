@@ -3,6 +3,7 @@ import { z } from "zod";
 const SiteSchema = z.object({
   name: z.string().min(1),
   coreLine: z.string().min(1),
+  skipLink: z.string().min(1),
   meta: z.object({
     title: z.string().min(1).max(60),
     description: z.string().min(1).max(155),
@@ -15,6 +16,7 @@ export type Site = z.infer<typeof SiteSchema>;
 export const site: Site = SiteSchema.parse({
   name: "Siddhartha Chatterjee",
   coreLine: "Design, build and AI under one roof.",
+  skipLink: "Skip to content",
   meta: {
     title: "Siddhartha Chatterjee · Senior Full-Stack Engineer",
     description:

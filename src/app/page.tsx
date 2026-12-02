@@ -1,10 +1,11 @@
 import { site } from "@/content/site";
+import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
-    <main id="main">
-      <h1>{site.name}</h1>
-      <p>{site.coreLine}</p>
+    <main id="main" className={styles.wrap}>
+      <h1 className={styles.title}>{site.name}</h1>
+      <p className={styles.line}>{site.coreLine}</p>
     </main>
   );
 }
