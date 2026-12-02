@@ -41,7 +41,7 @@ export const hero = parseContent("hero", Hero, {
       { src: "/media/hero-reel.mp4", type: "video/mp4" },
     ],
     barLabel: "intro · 2 min",
-    caption: "A few of the things I've shipped. Client names are blurred.",
+    caption: "From my 2-minute intro. The full video is one click away.",
     pause: "Pause the clip",
     play: "Play the clip",
   },
