@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Accented, Href, findPlaceholders, Hero, Media, parseContent, RichText, Site } from "./schema.ts";
+import { Accented, Href, findPlaceholders, Hero, Media, parseContent, RichText, Site, youtubeId } from "./schema.ts";
 import { claimViolations, strings } from "./claims.ts";
 import { site } from "./site.ts";
 
@@ -50,10 +50,39 @@ test("media is an image with alt text, or a bracketed placeholder", () => {
   assert.ok(Media.safeParse({ kind: "placeholder", label: "[IMG 1:1]", ratio: "1 / 1" }).success);
 });
 
-test("hero intro video URL is optional, and must be a URL when set", () => {
+test("hero intro video URL is optional, and must be a YouTube video when set", () => {
   const shape = Hero.shape.intro;
-  assert.ok(shape.safeParse({ button: "Watch the intro", ariaLabel: "Watch the 90-second intro video" }).success);
-  assert.ok(!shape.safeParse({ url: "not a url", button: "x", ariaLabel: "y" }).success);
+  const base = { button: "Watch the intro", ariaLabel: "Watch the intro video" };
+  assert.ok(shape.safeParse(base).success);
+  assert.ok(shape.safeParse({ ...base, url: "https://www.youtube.com/watch?v=qL6Ux7qhCzc" }).success);
+  for (const bad of ["not a url", "https://vimeo.com/123", "http://www.youtube.com/watch?v=qL6Ux7qhCzc", "https://youtube.com/watch?v=short"])
+    assert.ok(!shape.safeParse({ ...base, url: bad }).success, bad);
+});
+
+test("YouTube ids are read from every common URL shape", () => {
+  for (const url of [
+    "https://www.youtube.com/watch?v=qL6Ux7qhCzc",
+    "https://youtube.com/watch?v=qL6Ux7qhCzc&t=8s",
+    "https://youtu.be/qL6Ux7qhCzc",
+    "https://www.youtube-nocookie.com/embed/qL6Ux7qhCzc",
+    "https://m.youtube.com/shorts/qL6Ux7qhCzc",
+  ])
+    assert.equal(youtubeId(url), "qL6Ux7qhCzc", url);
+  assert.equal(youtubeId("https://example.com/watch?v=qL6Ux7qhCzc"), null);
+});
+
+test("the hero reel needs a poster and sources whose type matches the file", () => {
+  const reel = Hero.shape.reel;
+  const base = {
+    poster: { kind: "image", src: "/media/hero-reel-poster.webp", alt: "x", ratio: "16 / 9" },
+    barLabel: "x",
+    caption: "x",
+    pause: "Pause",
+    play: "Play",
+  };
+  assert.ok(reel.safeParse({ ...base, sources: [{ src: "/media/hero-reel.webm", type: "video/webm" }, { src: "/media/hero-reel.mp4", type: "video/mp4" }] }).success);
+  assert.ok(!reel.safeParse({ ...base, sources: [] }).success);
+  assert.ok(!reel.safeParse({ ...base, sources: [{ src: "/media/hero-reel.mp4", type: "video/webm" }] }).success);
 });
 
 // ---------- Placeholders ----------

@@ -50,6 +50,28 @@ export const Href = Text.refine(
 
 export const Link = z.object({ label: Text, href: Href });
 
+/** The 11-character id of a YouTube video URL (watch?v=, youtu.be/, embed/, shorts/), or null. */
+export function youtubeId(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  const id =
+    host === "youtu.be"
+      ? u.pathname.slice(1)
+      : host === "youtube.com" || host === "youtube-nocookie.com"
+        ? u.pathname === "/watch"
+          ? u.searchParams.get("v")
+          : u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1]
+        : null;
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+
+export const YouTubeUrl = z.url({ protocol: /^https$/ }).refine((u) => youtubeId(u) !== null, "must be a YouTube video URL");
+
 export const Ratio = z.string().regex(/^\d+ \/ \d+$/, 'ratio is written like "16 / 10"');
 
 export const Glyph = z.enum(["✎", "✓", "</>", "⟶", "▦", "✦"]);
@@ -113,15 +135,29 @@ export const Hero = z.object({
   lede: Text,
   audiences: z.array(z.object({ label: Text, text: Text })).max(2),
   ctas: z.object({ primary: Link, secondary: Link, resume: Link }),
+  /** The silent loop in the hero card. Poster shows first, when paused and under reduced motion. */
   reel: z.object({
-    still: Image,
-    animatedSrc: z.string().regex(/^\/media\/[a-z0-9-]+\.webp$/),
+    poster: Image,
+    sources: z
+      .array(
+        z.object({
+          src: z.string().regex(/^\/media\/[a-z0-9-]+\.(webm|mp4)$/, "src is /media/<kebab-name>.webm|mp4"),
+          type: z.enum(["video/webm", "video/mp4"]),
+        }),
+      )
+      .min(1)
+      .refine((s) => s.every((v) => v.src.endsWith(v.type === "video/webm" ? ".webm" : ".mp4")), "type must match the file extension"),
     barLabel: Text,
     caption: Text,
     pause: Text,
     play: Text,
   }),
-  intro: z.object({ url: z.url().optional(), button: Text, ariaLabel: Text }),
+  /** The intro video on YouTube, loaded only when the visitor clicks. */
+  intro: z.object({
+    url: YouTubeUrl.optional(),
+    button: Text,
+    ariaLabel: Text,
+  }),
 });
 
 export const Stats = z.object({
