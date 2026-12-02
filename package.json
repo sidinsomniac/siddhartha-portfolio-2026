@@ -11,15 +11,17 @@
     "predev": "npm run tokens",
     "build": "next build",
     "prebuild": "npm run tokens",
+    "prepare": "node scripts/nda.ts --install-hooks",
     "tokens": "node scripts/tokens.ts",
     "tokens:check": "node scripts/tokens.ts --check",
+    "nda": "node scripts/nda.ts",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
     "pretypecheck": "wrangler types",
     "preview": "wrangler dev --port 8787",
     "test:e2e": "playwright test",
-    "verify": "npm run tokens:check && npm run lint && npm run typecheck && npm run test:unit && npm run build && npm run test:e2e"
+    "verify": "npm run nda && npm run tokens:check && npm run lint && npm run typecheck && npm run test:unit && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "next": "16.4.6",
