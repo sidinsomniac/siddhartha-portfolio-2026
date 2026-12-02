@@ -1,0 +1,31 @@
+# AI and handoff files: kept local, never published
+CLAUDE.md
+.claude/
+docs/
+design/*
+!design/tokens.json
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Media originals (generated files in public/media are committed)
+media-src/
+
+# Test and tool output
+artifacts/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+
+# Env and OS noise
+.env*
+.DS_Store
+Thumbs.db
