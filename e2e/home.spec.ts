@@ -1,0 +1,91 @@
+import { expect, test, type Page } from "@playwright/test";
+import { experience, hero } from "../src/content/home.ts";
+
+const YOUTUBE = /youtube|ytimg|googlevideo/;
+const isPaused = (page: Page) => page.locator("#top video").evaluate((v: HTMLVideoElement) => v.paused);
+
+test.describe("hero reel", () => {
+  test("stays on its poster under reduced motion, and can still be played", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const video = page.locator("#top video");
+    await expect(video).toHaveAttribute("poster", hero.reel.poster.src);
+    await page.waitForTimeout(800);
+    expect(await isPaused(page)).toBe(true);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+
+    await page.getByRole("button", { name: hero.reel.play }).click();
+    await expect.poll(() => isPaused(page)).toBe(false);
+  });
+
+  test("autoplays on screen, and the pause button works by keyboard", async ({ page }) => {
+    await page.goto("/");
+    // On phones the reel sits below the fold and waits until it is scrolled to.
+    await page.locator("#top video").scrollIntoViewIfNeeded();
+    await expect.poll(() => isPaused(page)).toBe(false);
+
+    const pause = page.getByRole("button", { name: hero.reel.pause });
+    await pause.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => isPaused(page)).toBe(true);
+    const play = page.getByRole("button", { name: hero.reel.play });
+    await expect(play).toBeFocused();
+
+    await page.keyboard.press("Space");
+    await expect.poll(() => isPaused(page)).toBe(false);
+    await expect(page.getByRole("button", { name: hero.reel.pause })).toBeFocused();
+  });
+});
+
+test.describe("intro video", () => {
+  test("loads nothing from YouTube until clicked, then embeds the no-cookie player", async ({ page }) => {
+    const calls: string[] = [];
+    page.on("request", (req) => {
+      if (YOUTUBE.test(new URL(req.url()).hostname)) calls.push(req.url());
+    });
+    // Never reach the real YouTube from tests.
+    await page.route(/youtube|ytimg|googlevideo/, (route) => route.fulfill({ status: 204, body: "" }));
+
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(calls).toEqual([]);
+
+    await page.getByRole("button", { name: hero.intro.button }).click();
+    const frame = page.locator("#top iframe");
+    await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/qL6Ux7qhCzc\?rel=0/);
+    await expect(frame).toHaveAttribute("title", hero.intro.ariaLabel);
+
+    // Focus goes to Close; Escape closes and hands focus back.
+    await expect(page.getByRole("button", { name: hero.intro.close })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(frame).toHaveCount(0);
+    await expect(page.getByRole("button", { name: hero.intro.button })).toBeFocused();
+  });
+});
+
+test.describe("experience", () => {
+  test("tabs follow the arrow keys, Home and End", async ({ page, isMobile }) => {
+    test.skip(isMobile, "phones get an accordion instead of tabs");
+    await page.goto("/");
+    const tabs = page.getByRole("tablist", { name: experience.tabsLabel }).getByRole("tab");
+    const [first, second] = experience.roles;
+    await tabs.first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toContainText(second!.summary);
+    await page.keyboard.press("End");
+    await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("tabpanel")).toContainText(first!.summary);
+  });
+
+  test("phones get one open role and the rest folded", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "desktop uses tabs");
+    await page.goto("/");
+    const details = page.locator("#experience details");
+    await expect(details).toHaveCount(experience.roles.length);
+    await expect(details.first()).toHaveAttribute("open", "");
+    await expect(page.getByRole("tablist")).toBeHidden();
+  });
+});
