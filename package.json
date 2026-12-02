@@ -2,14 +2,20 @@
   "name": "siddhartha-portfolio-2026",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
     "dev": "next dev",
+    "predev": "npm run tokens",
     "build": "next build",
+    "prebuild": "npm run tokens",
+    "tokens": "node scripts/tokens.ts",
+    "tokens:check": "node scripts/tokens.ts --check",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },
   "dependencies": {
     "next": "16.4.6",
@@ -18,7 +24,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "22.20.7",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
