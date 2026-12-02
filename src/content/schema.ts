@@ -1,0 +1,245 @@
+// Zod schemas for every piece of copy on the site. Content modules call parseContent(), so a
+// missing field, a bad link or (in strict mode) a leftover [placeholder] fails the build.
+import { z } from "zod";
+
+// ---------- Placeholders ----------
+
+/** Anything in [square brackets] is a placeholder Siddhartha still has to fill. */
+export const PLACEHOLDER_PATTERN = /\[[^\]\n]+\]/;
+export const isPlaceholder = (s: string) => /^\[[^\]\n]+\]$/.test(s.trim());
+
+/** Paths (like `hero.ctas.resume.href`) of every string that still holds a placeholder. */
+export function findPlaceholders(value: unknown, path = ""): string[] {
+  if (typeof value === "string") return PLACEHOLDER_PATTERN.test(value) ? [path || "(root)"] : [];
+  if (Array.isArray(value)) return value.flatMap((v, i) => findPlaceholders(v, `${path}[${i}]`));
+  if (value && typeof value === "object")
+    return Object.entries(value).flatMap(([k, v]) => findPlaceholders(v, path ? `${path}.${k}` : k));
+  return [];
+}
+
+/**
+ * Validates one content module. With CONTENT_STRICT=1 (the production deploy) any remaining
+ * [placeholder] is an error too.
+ */
+export function parseContent<S extends z.ZodType>(name: string, schema: S, data: unknown): z.output<S> {
+  const result = schema.safeParse(data);
+  if (!result.success) throw new Error(`Invalid content in "${name}":\n${z.prettifyError(result.error)}`);
+  if (process.env.CONTENT_STRICT === "1") {
+    const found = findPlaceholders(result.data);
+    if (found.length) throw new Error(`Placeholders left in "${name}": ${found.join(", ")}`);
+  }
+  return result.data;
+}
+
+// ---------- Primitives ----------
+
+export const Text = z.string().trim().min(1);
+
+/** Inline emphasis is written as **bold**; the markers must pair up. */
+export const RichText = Text.refine((v) => (v.match(/\*\*/g)?.length ?? 0) % 2 === 0, "unbalanced ** markers");
+
+/** A headline with at most one cyan word, which must appear in the text. */
+export const Accented = z
+  .object({ text: Text, accent: Text.optional() })
+  .refine((v) => !v.accent || v.text.includes(v.accent), { message: "accent must be part of text", path: ["accent"] });
+
+export const Href = Text.refine(
+  (v) => isPlaceholder(v) || /^(https:\/\/|mailto:|\/(?!\/)|#)/.test(v),
+  "href must start with https://, mailto:, /, # or be a [placeholder]",
+);
+
+export const Link = z.object({ label: Text, href: Href });
+
+export const Ratio = z.string().regex(/^\d+ \/ \d+$/, 'ratio is written like "16 / 10"');
+
+export const Glyph = z.enum(["✎", "✓", "</>", "⟶", "▦", "✦"]);
+
+export const Image = z.object({
+  kind: z.literal("image"),
+  src: z.string().regex(/^\/media\/[a-z0-9-]+\.(jpg|png|webp|avif|svg)$/, "src is /media/<kebab-name>.<ext>"),
+  alt: Text,
+  ratio: Ratio,
+  position: z.string().optional(),
+});
+
+export const Placeholder = z.object({
+  kind: z.literal("placeholder"),
+  label: Text.refine(isPlaceholder, "label must be [bracketed]"),
+  ratio: Ratio,
+});
+
+export const Media = z.discriminatedUnion("kind", [Image, Placeholder]);
+
+/** What sits in a card's preview slot. */
+export const Visual = z.discriminatedUnion("kind", [
+  Image,
+  Placeholder,
+  z.object({ kind: z.literal("pair"), layout: z.enum(["overlay", "phones"]), items: z.tuple([Media, Media]) }),
+  z.object({ kind: z.literal("terminal"), lines: z.array(Text).min(1), result: Text }),
+  z.object({ kind: z.literal("concept"), question: Text, footnote: Text }),
+]);
+
+export const SectionHeader = z.object({
+  id: z.string().regex(/^[a-z-]+$/),
+  number: z.string().regex(/^\d{2}$/),
+  kicker: Text,
+  title: Accented,
+  lede: Text.optional(),
+});
+
+// ---------- Site chrome ----------
+
+export const Site = z.object({
+  name: Text,
+  coreLine: Text,
+  skipLink: Text,
+  meta: z.object({ title: Text.max(60), description: Text.max(155) }),
+  nav: z.object({
+    label: Text,
+    brand: Text,
+    links: z.array(Link).min(1),
+    cta: Link,
+    openMenu: Text,
+    closeMenu: Text,
+  }),
+  footer: z.object({ copyright: Text, built: Text, backToTop: Link, privacy: Link }),
+});
+
+// ---------- Home sections ----------
+
+export const Hero = z.object({
+  kicker: Text,
+  title: z.object({ lines: z.array(Text).min(1).max(3), accent: Text }),
+  lede: Text,
+  audiences: z.array(z.object({ label: Text, text: Text })).max(2),
+  ctas: z.object({ primary: Link, secondary: Link, resume: Link }),
+  reel: z.object({
+    still: Image,
+    animatedSrc: z.string().regex(/^\/media\/[a-z0-9-]+\.webp$/),
+    barLabel: Text,
+    caption: Text,
+    pause: Text,
+    play: Text,
+  }),
+  intro: z.object({ url: z.url().optional(), button: Text, ariaLabel: Text }),
+});
+
+export const Stats = z.object({
+  label: Text,
+  items: z.array(z.object({ value: Text, star: z.boolean().default(false), label: Text })).min(1),
+});
+
+export const BuiltFor = z.object({
+  label: Text,
+  items: z.array(z.object({ name: Text, note: Text.optional() })).min(1),
+});
+
+const Status = z.object({ kind: z.enum(["live", "progress"]), label: Text });
+const Metric = z.object({ value: Text, label: Text });
+
+export const FeaturedProject = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  size: z.enum(["wide", "narrow", "full"]),
+  meta: Text,
+  status: Status.optional(),
+  barLabel: Text.optional(),
+  visual: Visual.optional(),
+  caption: Text.optional(),
+  title: Text,
+  summary: Text,
+  chips: z.array(Text).max(6),
+  highlight: Metric.optional(),
+  metrics: z.array(Metric).max(6).optional(),
+  link: Link.optional(),
+  note: Text.optional(),
+});
+
+export const MoreBuild = z.object({
+  title: Text,
+  meta: Text,
+  summary: Text,
+  visual: Visual,
+  badge: Text.optional(),
+  link: Link.optional(),
+  note: Text.optional(),
+});
+
+export const Work = z.object({
+  header: SectionHeader,
+  featured: z.array(FeaturedProject).min(1),
+  more: z.object({ title: Text, lede: Text, items: z.array(MoreBuild) }),
+});
+
+export const HowIWork = z.object({
+  header: SectionHeader,
+  steps: z.array(z.object({ glyph: Glyph, title: Text, text: Text, chips: z.array(Text) })).length(4),
+  promises: z.array(Text).min(1),
+  proof: RichText,
+});
+
+export const Reviews = z.object({
+  header: SectionHeader,
+  rating: Text,
+  ratingLabel: Text,
+  summary: Text,
+  period: Text,
+  quotes: z.array(z.object({ text: Text, by: Text, stars: z.number().int().min(1).max(5) })),
+});
+
+export const Experience = z.object({
+  header: SectionHeader,
+  tabsLabel: Text,
+  roles: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        company: Text,
+        companyFull: Text,
+        title: Text,
+        dates: Text,
+        place: Text,
+        summary: Text,
+        bullets: z.array(z.object({ lead: Text.optional(), text: RichText })).min(1).max(6),
+        chips: z.array(Text),
+      }),
+    )
+    .min(1),
+  education: Text,
+});
+
+export const Credentials = z.object({
+  header: SectionHeader,
+  items: z.array(z.object({ issuer: Text, year: z.string().regex(/^\d{4}$/), title: Text })).min(1),
+  also: Text,
+  all: Link,
+});
+
+export const Skills = z.object({
+  header: SectionHeader,
+  buckets: z.array(z.object({ glyph: Glyph, title: Text, lead: Text, items: z.array(Text).min(1) })).min(1),
+});
+
+const Field = z.object({ label: Text, placeholder: Text });
+
+export const Contact = z.object({
+  header: SectionHeader,
+  body: Text,
+  person: z.object({ name: Text, location: Text, portrait: Media }),
+  links: z.array(z.object({ label: Text, hint: Text, href: Href })).min(1),
+  form: z.object({
+    label: Text,
+    legend: Text,
+    intents: z.array(z.object({ value: z.enum(["hiring", "project"]), label: Text, placeholder: Text })).length(2),
+    name: Field,
+    email: Field,
+    message: Field,
+    defaultPlaceholder: Text,
+    submit: Text,
+    sending: Text,
+    success: Text.refine((v) => v.includes("{name}"), "success message must contain {name}"),
+    error: Text,
+    privacy: Link,
+  }),
+});
+
+export type SiteContent = z.output<typeof Site>;

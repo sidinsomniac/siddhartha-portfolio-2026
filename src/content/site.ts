@@ -1,19 +1,7 @@
-import { z } from "zod";
+import { parseContent, Site } from "./schema.ts";
 
-const SiteSchema = z.object({
-  name: z.string().min(1),
-  coreLine: z.string().min(1),
-  skipLink: z.string().min(1),
-  meta: z.object({
-    title: z.string().min(1).max(60),
-    description: z.string().min(1).max(155),
-  }),
-});
-
-export type Site = z.infer<typeof SiteSchema>;
-
-// Copy from docs/seo.md and the 26 Nov design. Parsed at build: a bad value fails the build.
-export const site: Site = SiteSchema.parse({
+// Copy from docs/seo.md and design/pages/Main.dc.html (26 Nov redesign).
+export const site = parseContent("site", Site, {
   name: "Siddhartha Chatterjee",
   coreLine: "Design, build and AI under one roof.",
   skipLink: "Skip to content",
@@ -21,5 +9,24 @@ export const site: Site = SiteSchema.parse({
     title: "Siddhartha Chatterjee · Senior Full-Stack Engineer",
     description:
       "Design, build and AI under one roof. 9+ years shipping React and Next.js products, from enterprise platforms to AI agents. Kolkata, remote.",
+  },
+  nav: {
+    label: "Main",
+    brand: "Siddhartha",
+    links: [
+      { label: "Work", href: "#work" },
+      { label: "How I work", href: "#how" },
+      { label: "Reviews", href: "#reviews" },
+      { label: "Experience", href: "#experience" },
+    ],
+    cta: { label: "Let's talk", href: "#contact" },
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+  },
+  footer: {
+    copyright: "© 2026 Siddhartha Chatterjee",
+    built: "Built with Next.js, deployed on Cloudflare",
+    backToTop: { label: "Back to top ↑", href: "#top" },
+    privacy: { label: "Privacy", href: "/privacy" },
   },
 });

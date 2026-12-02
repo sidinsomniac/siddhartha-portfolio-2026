@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { site } from "@/content/site";
+import { site } from "@/content/site.ts";
 import { display, mono, sans } from "./fonts";
 import "@/styles/tokens.css";
 import "@/styles/site.css";
