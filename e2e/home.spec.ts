@@ -134,9 +134,12 @@ test.describe("phone menu", () => {
 });
 
 test("the header marks the section being read, and steps its button back at Contact", async ({ page }) => {
-  await page.goto("/#experience");
+  // Jump instantly: the page scrolls smoothly, and a long glide would only slow the test down
+  const jump = (id: string) => page.evaluate((el) => document.getElementById(el)?.scrollIntoView({ behavior: "instant" }), id);
+  await page.goto("/");
   const nav = page.getByRole("navigation", { name: site.nav.label });
+  await jump("experience");
   await expect(nav.locator("a[aria-current=location]").first()).toHaveAttribute("href", "#experience");
-  await page.goto("/#contact");
+  await jump("contact");
   await expect(nav.getByRole("link", { name: site.nav.cta.label })).toHaveAttribute("aria-current", "location");
 });
