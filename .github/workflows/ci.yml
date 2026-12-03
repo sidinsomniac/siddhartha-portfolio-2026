@@ -135,13 +135,19 @@ jobs:
         if: ${{ steps.cf.outputs.ready == 'true' }}
         run: |
           npx wrangler versions upload --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}" 2>&1 | tee wrangler.log
+          # Preview versions need the Worker to exist, and the first production deploy (a push to
+          # main) creates it. Until then, skip the preview instead of failing the PR.
+          if grep -q "does not yet exist" wrangler.log; then
+            echo "::warning::The Worker hasn't been deployed yet: no preview until the first deploy from main."
+            exit 0
+          fi
           url=$(grep -oE 'https://pr-[0-9]+-[A-Za-z0-9.-]+\.workers\.dev' wrangler.log | head -1 || true)
           [ -n "$url" ] || url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' wrangler.log | head -1 || true)
           [ -n "$url" ] || { echo "::error::No preview URL in the wrangler output."; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL and screenshots
-        if: ${{ steps.cf.outputs.ready == 'true' }}
+        if: ${{ steps.upload.outputs.url != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW_URL: ${{ steps.upload.outputs.url }}
