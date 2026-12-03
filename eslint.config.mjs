@@ -23,7 +23,8 @@ export default defineConfig([
     // Generated
     "next-env.d.ts",
     "worker-configuration.d.ts",
-    // Local-only handoff files
+    // Local-only handoff and tool files
+    ".claude/**",
     "docs/**",
     "design/**",
   ]),

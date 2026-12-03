@@ -1,11 +1,25 @@
-import { site } from "@/content/site.ts";
-import styles from "./page.module.css";
+import { Contact } from "@/components/sections/Contact.tsx";
+import { Hero } from "@/components/sections/Hero.tsx";
+import { Capabilities, Experience, HowIWork, Promises, Reviews, TrackRecord } from "@/components/sections/Sections.tsx";
+import { SiteFooter, SiteHeader } from "@/components/sections/SiteChrome.tsx";
+import { Work } from "@/components/sections/Work.tsx";
 
 export default function HomePage() {
   return (
-    <main id="main" className={styles.wrap}>
-      <h1 className={styles.title}>{site.name}</h1>
-      <p className={styles.line}>{site.coreLine}</p>
-    </main>
+    <>
+      <SiteHeader />
+      <main id="main">
+        <Hero />
+        <TrackRecord />
+        <Work />
+        <HowIWork />
+        <Reviews />
+        <Experience />
+        <Capabilities />
+        <Promises />
+        <Contact />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

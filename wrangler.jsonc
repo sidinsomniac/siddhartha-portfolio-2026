@@ -16,7 +16,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "SITE_ORIGIN": "http://localhost:8787"
+    "SITE_ORIGIN": "https://siddhartha-portfolio-2026.siddharthachatterjee.workers.dev"
   },
   "observability": { "enabled": true }
 }

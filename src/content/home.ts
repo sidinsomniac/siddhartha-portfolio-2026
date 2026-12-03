@@ -1,0 +1,465 @@
+import {
+  BuiltFor,
+  Contact,
+  Credentials,
+  Experience,
+  Hero,
+  HowIWork,
+  parseContent,
+  Reviews,
+  Skills,
+  Stats,
+  Work,
+} from "./schema.ts";
+
+// Home page copy. Source: design/pages/Main.dc.html (26 Nov redesign), with the copy changes
+// Siddhartha approved on 2 Dec 2026 after the Impeccable critique (F2, F5, F14, F17, F18, F35), and the
+// 3 Dec 2026 copy pass (F6: each claim at most twice; F7: tools in chips, outcomes in sentences).
+// Every number comes from the claims ledger in docs/portfolio-plan.md §2.
+
+export const hero = parseContent("hero", Hero, {
+  kicker: "Senior full-stack engineer · 9+ years · Remote",
+  title: { lines: ["Design, build", "and AI under", "one roof."], accent: "AI" },
+  lede: "One person, one point of contact. I design the interface, build it in React and Next.js, and wire in the AI, with nothing lost in a hand-off.",
+  audiences: [
+    { label: "For founders", text: "I take your product from a Figma file to production, AI features included." },
+    { label: "For teams", text: "I lead engineering on a large US retail platform: its architecture, its quality bar and the team that ships it." },
+  ],
+  ctas: {
+    primary: { label: "See the work", href: "#work" },
+    secondary: { label: "Let's talk", href: "#contact" },
+    resume: { label: "Résumé (PDF)", href: "[résumé PDF]" },
+  },
+  reel: {
+    poster: {
+      kind: "image",
+      src: "/media/hero-reel-poster.webp",
+      alt: "Opening of my intro video: “Sound familiar?” over a stalled project chat",
+      ratio: "16 / 9",
+    },
+    sources: [
+      { src: "/media/hero-reel.webm", type: "video/webm" },
+      { src: "/media/hero-reel.mp4", type: "video/mp4" },
+    ],
+    barLabel: "intro · preview",
+    caption: "From my 2-minute intro. The full video is one click away.",
+    pause: "Pause the clip",
+    play: "Play the clip",
+  },
+  intro: {
+    url: "https://www.youtube.com/watch?v=qL6Ux7qhCzc",
+    button: "Watch the intro",
+    ariaLabel: "Watch the 2-minute intro video",
+    close: "Close the video",
+  },
+});
+
+export const stats = parseContent("stats", Stats, {
+  label: "Track record",
+  items: [
+    { value: "9+", label: "years shipping production software, since 2017" },
+    { value: "20+", label: "engineers led across 4 pods" },
+    { value: "100k+", label: "users on the GST, KSRTC and NPCI chatbots I built" },
+    { value: "100%", label: "accessibility score on a large retail platform" },
+    { value: "4.9", star: true, label: "from 30 client reviews, 2017–2019" },
+  ],
+});
+
+export const builtFor = parseContent("builtFor", BuiltFor, {
+  label: "Where I've worked and what shipped",
+  groups: [
+    { label: "Worked at", items: ["Publicis Sapient", "Connect Global One", "CoRover"] },
+    { label: "Shipped", items: ["IRCTC AskDisha", "Tarmika", "GST, KSRTC and NPCI chatbots"] },
+  ],
+});
+
+export const work = parseContent("work", Work, {
+  header: {
+    id: "work",
+    number: "01",
+    kicker: "Selected work",
+    title: { text: "Things I've designed, built and shipped", accent: "shipped" },
+    lede: "Client apps, AI agents and enterprise platforms. Client names stay private; the screens and numbers are real.",
+  },
+  featured: [
+    {
+      slug: "ops-dashboard",
+      size: "wide",
+      meta: "Client work · 2026",
+      status: { kind: "live", label: "Live app" },
+      barLabel: "owner-dashboard / analytics",
+      visual: {
+        kind: "pair",
+        layout: "overlay",
+        items: [
+          {
+            kind: "image",
+            src: "/media/ops-analytics.jpg",
+            alt: "Owner dashboard analytics: sales, orders, channel breakdown and the order fulfilment funnel, with brand names blurred",
+            ratio: "16 / 10",
+            position: "left top",
+          },
+          {
+            kind: "image",
+            src: "/media/ops-overview.jpg",
+            alt: "Owner dashboard overview with the weekly sales trend",
+            ratio: "16 / 10",
+            position: "left top",
+          },
+        ],
+      },
+      title: "An operations dashboard for a kidswear manufacturer",
+      summary:
+        "Sales, orders, inventory, stock alerts and the fulfilment funnel in one place, built for the owner rather than an analyst. Designed in Figma, then built to production.",
+      chips: ["Figma", "[confirm stack]"],
+      note: "Client and brand names blurred",
+    },
+    {
+      slug: "tinyfold",
+      size: "narrow",
+      meta: "My own product · 2026",
+      status: { kind: "progress", label: "In progress" },
+      barLabel: "tinyfold / ask",
+      visual: { kind: "concept", question: "Which products run out this week?", footnote: "Concept preview · seeded demo data" },
+      title: "Tinyfold Ops",
+      summary: "An open-source operations dashboard with an AI assistant. Ask a business question in plain English, get a chart back.",
+      chips: ["Next.js", "TypeScript", "Postgres", "TanStack", "AI SDK"],
+    },
+    {
+      slug: "medha",
+      size: "narrow",
+      meta: "AI Expo 2026 · Team lead",
+      barLabel: "medha / candidate",
+      visual: {
+        kind: "image",
+        src: "/media/medha-score.jpg",
+        alt: "Medha's candidate report: an 85% confidence score, strengths and gaps to probe",
+        ratio: "16 / 11",
+        position: "center 20%",
+      },
+      title: "Medha",
+      summary: "AI agents that screen candidates, score them and book interviews on their own, then run the first round and send the recap.",
+      chips: ["LLM agents", "Graph API", "Microsoft Teams"],
+    },
+    {
+      slug: "askdisha",
+      size: "wide",
+      meta: "CoRover · 2019",
+      visual: { kind: "placeholder", label: "[IMG AskDisha screenshot 16:9]", ratio: "16 / 9" },
+      caption: "Disha as it runs today · I built its 2019 frontend",
+      title: "IRCTC AskDisha",
+      summary: "The frontend for Disha, IRCTC's NLP-powered AI chatbot and India's largest.",
+      chips: ["Conversational AI", "[confirm stack]"],
+    },
+    {
+      slug: "retail-platform",
+      size: "full",
+      meta: "Publicis Sapient · Dec 2021 – present",
+      title: "Modernizing a large US retail platform",
+      summary:
+        "Leading the move from one monolith to separately released apps that share one accessible design system.",
+      chips: ["Next.js", "React", "TypeScript", "Micro-frontends", "Nx", "GraphQL", "Docker"],
+      metrics: [
+        { value: "−20%", label: "release cycle time" },
+        { value: "−22%", label: "API payloads" },
+        { value: "−30%", label: "deployment errors" },
+        { value: "+40%", label: "test coverage" },
+        { value: "+15%", label: "user engagement" },
+      ],
+      note: "Client confidential: words and numbers only",
+    },
+  ],
+  more: {
+    title: "More builds",
+    lede: "AI tools, client prototypes and the side projects I learn with.",
+    items: [
+      {
+        title: "AI Spire",
+        meta: "Aspire Hackathon 2024",
+        summary: "A visual AI workflow builder: chain files, prompts and LLM calls on a canvas. Demoed as a screenshot-to-code agent.",
+        visual: { kind: "placeholder", label: "[IMG AI Spire screenshot 16:10]", ratio: "16 / 10" },
+      },
+      {
+        title: "Pestiary",
+        meta: "Client work · Pest management",
+        summary: "An AI pest-diagnosis assistant. It weighs the likely culprits with confidence scores, then drafts the reply to the customer.",
+        visual: {
+          kind: "pair",
+          layout: "phones",
+          items: [
+            {
+              kind: "image",
+              src: "/media/pestiary-phone.jpg",
+              alt: "Pestiary diagnosis: house rat at 83% confidence, with the evidence and reasoning",
+              ratio: "336 / 720",
+            },
+            {
+              kind: "image",
+              src: "/media/pestiary-reply-phone.jpg",
+              alt: "Pestiary evidence view: a radar chart of match factors and the suggested treatment",
+              ratio: "336 / 720",
+            },
+          ],
+        },
+        note: "Built for a pest-management company",
+      },
+      {
+        title: "Field technician app",
+        meta: "Client prototype · 2026",
+        summary: "A tablet app for pest-control technicians: sign in by photo, work station by station and log what they find, even offline.",
+        visual: {
+          kind: "image",
+          src: "/media/field-app.jpg",
+          alt: "Field technician app: a technician picks their photo and enters a four-digit code, with a Working offline badge",
+          ratio: "16 / 10",
+          position: "center top",
+        },
+        badge: "Designed prototype",
+        note: "Client and site names blurred",
+      },
+      {
+        title: "Learning games",
+        meta: "My own projects · 2026",
+        summary:
+          "Python Learner, Red Pill and Built in a Cave: AI learning games for Python, DSA and system design, with a validator that runs your code against tests.",
+        visual: {
+          kind: "terminal",
+          lines: ["play python-learner", "play red-pill", "play built-in-a-cave"],
+          result: "✓ all tests passed",
+        },
+      },
+    ],
+  },
+});
+
+export const howIWork = parseContent("howIWork", HowIWork, {
+  header: {
+    id: "how",
+    number: "02",
+    kicker: "How I work",
+    title: { text: "Built so release day is boring", accent: "boring" },
+    lede: "The same pipeline I run on an enterprise platform, sized to fit your project.",
+  },
+  fixMoment: "The build broke. Your developer went quiet.",
+  steps: [
+    {
+      glyph: "✎",
+      title: "Spec first",
+      text: "Every feature starts as a written spec you can read and approve before a line of code exists.",
+      chips: ["spec-kit"],
+    },
+    {
+      glyph: "✓",
+      title: "Tested as it's built",
+      text: "Unit, component and visual tests run on every change, so regressions get caught in minutes.",
+      chips: ["Jest", "RTL", "Storybook"],
+    },
+    {
+      glyph: "</>",
+      title: "Quality gates",
+      text: "Code that fails a quality or security scan doesn't merge. Every change is typed and reviewed first.",
+      chips: ["SonarQube", "Veracode", "TypeScript"],
+    },
+    {
+      glyph: "⟶",
+      title: "Safe releases",
+      text: "Canary releases with automatic rollback: a bad deploy undoes itself before users notice.",
+      chips: ["CI/CD", "Docker", "GitHub Actions"],
+    },
+  ],
+  promises: {
+    label: "What you can count on",
+    items: ["Daily progress updates", "Clean, documented code", "You own all the IP", "No ghosting, ever"],
+  },
+  proof: "It's the pipeline behind the retail platform's numbers in Selected work: fewer failed deploys, more code under test.",
+});
+
+export const reviews = parseContent("reviews", Reviews, {
+  header: {
+    id: "reviews",
+    number: "03",
+    kicker: "What clients said",
+    title: { text: "What clients said" },
+  },
+  rating: "4.9",
+  ratingLabel: "4.9 out of 5 stars",
+  summary: "30 reviews from past freelance clients",
+  period: "2017–2019 · United States, Canada and more",
+  quotes: [
+    { text: "Communication is beyond great, he puts heart into his work.", by: "Client, United States", stars: 5 },
+    { text: "…gave me exactly what I asked for. Great communication.", by: "Client, United States", stars: 5 },
+    { text: "Very easy to work with. Communication was consistent.", by: "Client, Canada", stars: 5 },
+    { text: "…delivered on time and with what I needed.", by: "Client, United States", stars: 5 },
+  ],
+});
+
+export const experience = parseContent("experience", Experience, {
+  header: {
+    id: "experience",
+    number: "04",
+    kicker: "Experience",
+    title: { text: "From freelance builds to leading enterprise pods", accent: "enterprise" },
+  },
+  tabsLabel: "Employers",
+  roles: [
+    {
+      id: "publicis-sapient",
+      company: "Publicis Sapient",
+      companyFull: "Publicis Sapient",
+      title: "Senior Experience Engineer",
+      dates: "Dec 2021 – present",
+      place: "Remote",
+      summary: "I lead engineering on a large US retail platform: setting architecture, raising the quality bar and growing the team that ships it.",
+      bullets: [
+        { text: "**Led 4 engineering pods (20+ engineers)**, screened and onboarded **40+ developers**, and wrote the team's engineering playbook." },
+        { text: "Split a monolith into separately released apps, cutting release cycle time by **20%**." },
+        { text: "Built a GraphQL gateway that cut API payloads by **22%**, and used caching so pages start loading sooner." },
+        { text: "Built release pipelines that ship to a few users first and undo a bad deploy on their own, cutting deployment errors by **30%**." },
+        { text: "Built a design system with a **100% accessibility score**, and raised test coverage by **40%** with quality and security checks no change can skip." },
+        { text: "Designed an event-driven personalization engine that lifted engagement by **15%**, and the rebrand rollout framework that became the standard." },
+      ],
+      chips: ["Next.js", "React", "Redux", "TypeScript", "Nx", "Fastify", "GraphQL", "Redis", "Docker", "GitHub Actions", "AWS", "Jest", "Storybook", "SonarQube", "Veracode"],
+    },
+    {
+      id: "connect-global-one",
+      company: "Connect Global One",
+      companyFull: "Connect Global One (mondCloud)",
+      title: "Full Stack Engineer",
+      dates: "Jun 2019 – Dec 2021",
+      place: "Bangalore",
+      summary: "I owned product engineering end to end, from secure platform foundations to shared libraries other teams built on.",
+      bullets: [
+        { text: "**Led development of Tarmika**, a US commercial insurance quoting platform for independent agents, through growth from **1k to 10k+ users**." },
+        { text: "Secured the platform with authentication, CORS, CSP and encryption." },
+        { text: "Published shared ES6 libraries reused across apps, cutting code redundancy by **50%**." },
+        { text: "Shipped **5+** standalone B2C applications on MERN and NestJS." },
+      ],
+      chips: ["Angular", "React", "Node.js", "NestJS", "RxJS", "NgRx", "MongoDB", "Jenkins"],
+    },
+    {
+      id: "corover",
+      company: "CoRover",
+      companyFull: "CoRover Pvt. Ltd.",
+      title: "Frontend Developer",
+      dates: "Feb 2019 – Jun 2019",
+      place: "Bangalore",
+      summary: "I built conversational AI interfaces before chatbots were mainstream.",
+      bullets: [
+        { text: "**Built the frontend for Disha (IRCTC AskDisha)**, IRCTC's NLP-powered AI chatbot and India's largest." },
+        { text: "Delivered multilingual and video chatbots for GST, KSRTC and NPCI, serving **100k+ users**." },
+      ],
+      chips: [],
+    },
+    {
+      id: "freelance",
+      company: "Freelance",
+      companyFull: "Self-employed",
+      title: "Freelance Web Developer",
+      dates: "May 2017 – Jan 2019",
+      place: "Remote",
+      summary: "Where it started: shipping for real clients from day one.",
+      bullets: [
+        { text: "Delivered web apps, dashboards, UI design and illustration for small-business clients." },
+        { text: "Worked for clients in the United States, Canada and beyond; their reviews are above." },
+      ],
+      chips: [],
+    },
+  ],
+  education:
+    "B.Tech, Electrical & Electronics Engineering, ADAMAS Institute of Technology (2012–2016) · GATE 2017: 97.2 percentile",
+});
+
+export const credentials = parseContent("credentials", Credentials, {
+  label: "Credentials",
+  items: [
+    { issuer: "Microsoft", year: "2026", title: "Azure AI Fundamentals (AI-900)" },
+    { issuer: "Publicis Sapient", year: "2024", title: "Web eXcelerator: Full Cycle Developer" },
+    { issuer: "University of Helsinki", year: "2021", title: "Full Stack Open" },
+    { issuer: "Udacity × Google", year: "2018", title: "Frontend Web Developer Nanodegree (Google India Scholarship)" },
+  ],
+  all: { label: "All certificates on GitHub", href: "https://github.com/sidinsomniac/certificates" },
+});
+
+export const skills = parseContent("skills", Skills, {
+  header: {
+    id: "skills",
+    number: "06",
+    kicker: "Capabilities",
+    title: { text: "The stack, and what I do with it", accent: "with it" },
+  },
+  buckets: [
+    {
+      title: "Core architecture",
+      lead: "Frontends that many teams can ship into safely.",
+      items: ["Micro-frontends", "Nx monorepos", "Design systems", "Redux, NgRx", "Performance", "WCAG"],
+    },
+    {
+      title: "Frameworks and languages",
+      lead: "My daily tools, at production depth.",
+      items: ["React", "Next.js", "TypeScript", "JavaScript (ES6+)", "Angular", "RxJS", "HTML5", "CSS3"],
+    },
+    {
+      title: "Backend and API",
+      lead: "Enough backend to own the whole feature, not just the UI.",
+      items: ["Node.js", "NestJS", "Fastify", "Express", "GraphQL (Apollo)", "REST", "MongoDB", "Prisma", "Redis"],
+    },
+    {
+      title: "Testing, CI/CD and ops",
+      lead: "Quality enforced by pipelines, not by memory.",
+      items: ["Jest", "React Testing Library", "Playwright", "Storybook", "Docker", "GitHub Actions", "AWS", "SonarQube", "Veracode", "Grafana"],
+    },
+    {
+      title: "AI engineering",
+      lead: "Shipping conversational AI since 2019, LLM agents today.",
+      items: ["LLM integration", "AI agents", "Conversational AI", "Amazon Lex", "React Flow", "AI-assisted development"],
+    },
+    {
+      title: "Design",
+      lead: "I design what I build, so nothing is lost in hand-off.",
+      items: ["Figma", "Adobe XD", "Zeplin", "Wireframing", "Prototyping"],
+    },
+  ],
+  shown: 4,
+  more: "+{count} more",
+});
+
+export const contact = parseContent("contact", Contact, {
+  header: {
+    id: "contact",
+    number: "07",
+    kicker: "Contact",
+    title: { text: "Tell me what you're building.", accent: "building." },
+  },
+  body: "Have a product to take from Figma to production, or a feature that needs AI? Send me the details. Hiring for a senior role? Pick “I'm hiring” and tell me about the team. I reply within 2 working days.",
+  person: {
+    name: "Siddhartha Chatterjee",
+    location: "Kolkata, IN · UTC+5:30 · EU/UK overlap",
+    portrait: { kind: "placeholder", label: "[IMG portrait 1:1]", ratio: "1 / 1" },
+  },
+  links: [
+    { label: "chatterjeesid1993@gmail.com", hint: "Email ↗", href: "mailto:chatterjeesid1993@gmail.com" },
+    { label: "linkedin.com/in/chatterjeesid", hint: "LinkedIn ↗", href: "https://www.linkedin.com/in/chatterjeesid/" },
+    { label: "github.com/sidinsomniac", hint: "GitHub ↗", href: "https://github.com/sidinsomniac" },
+    { label: "Résumé (PDF)", hint: "Download ↓", href: "[résumé PDF]" },
+    { label: "Book a 20-minute call", hint: "[CAL link] ↗", href: "[CAL link]" },
+  ],
+  form: {
+    label: "Contact form",
+    legend: "What brings you here?",
+    intents: [
+      { value: "project", label: "I have a project", placeholder: "What you're building, timeline and budget range…" },
+      { value: "hiring", label: "I'm hiring", placeholder: "Role, team size and stack…" },
+    ],
+    name: { label: "Name", placeholder: "Your name" },
+    email: { label: "Email", placeholder: "you@company.com" },
+    message: { label: "Message", placeholder: "Tell me a little about what you need…" },
+    defaultPlaceholder: "Tell me a little about what you need…",
+    optional: "(optional)",
+    requiredNote: "Name, email and message are required.",
+    submit: "Send message",
+    sending: "Sending…",
+    success: "Thanks, {name}. Your message is in my inbox, and I'll reply within 2 working days.",
+    error: "That didn't send. Your message is still here: try again, or email me directly.",
+    privacy: { label: "How I handle your message", href: "/privacy" },
+  },
+});

@@ -1,0 +1,19 @@
+.page {
+  padding-block: var(--space-16);
+}
+
+/* One readable column */
+.article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 65ch;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.article h1 {
+  margin-bottom: var(--space-4);
+  color: var(--ink);
+}
