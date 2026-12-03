@@ -147,10 +147,11 @@
   border: 0;
 }
 
+/* Top left, clear of the clip's burned-in captions along the bottom */
 .watch {
   position: absolute;
+  top: var(--space-4);
   left: var(--space-4);
-  bottom: var(--space-4);
 }
 
 /* Small round control in the corner: pause/play, or close the player */
@@ -175,9 +176,33 @@
   color: var(--cyan);
 }
 
-.close {
-  top: var(--space-3);
-  bottom: auto;
+/* Close the player: the title bar's right end, with a 44px-tall hit area reaching into the frame */
+.barClose {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.barClose::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -8px;
+}
+
+.barClose:hover {
+  color: var(--cyan);
+}
+
+.barClose:focus-visible {
+  outline-offset: -3px;
 }
 
 .caption {

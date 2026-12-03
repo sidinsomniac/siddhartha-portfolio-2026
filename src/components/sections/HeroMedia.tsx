@@ -80,56 +80,78 @@ export function HeroMedia({ reel, intro, embedId }: Props) {
   };
 
   return (
-    <WindowFrame label={reel.barLabel} className={s.frame}>
-      <div className={s.stage} onKeyDown={onKeyDown}>
-        {open && embedId ? (
-          <>
-            <iframe
-              className={s.iframe}
-              src={`https://www.youtube-nocookie.com/embed/${embedId}?rel=0&autoplay=1`}
-              title={intro.ariaLabel}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-            <button ref={closeBtn} type="button" className={`${s.control} ${s.close}`} aria-label={intro.close} onClick={close}>
+    // Esc is handled here, around the frame, because Close lives in the title bar
+    <div onKeyDown={onKeyDown}>
+      <WindowFrame
+        label={reel.barLabel}
+        className={s.frame}
+        // In the title bar, clear of YouTube's own controls
+        action={
+          open && embedId ? (
+            <button
+              ref={closeBtn}
+              type="button"
+              className={s.barClose}
+              aria-label={intro.close}
+              onClick={close}
+            >
               <Icon name="close" size={18} />
             </button>
-          </>
-        ) : (
-          <>
-            <video
-              ref={video}
-              className={s.video}
-              poster={reel.poster.src}
-              aria-label={reel.poster.alt}
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              onPlay={() => setPaused(false)}
-              onPause={() => setPaused(true)}
-            >
-              {reel.sources.map((src) => (
-                <source key={src.src} src={src.src} type={src.type} />
-              ))}
-            </video>
-            {embedId && (
-              <button
-                ref={watchBtn}
-                type="button"
-                className={`${ui.btn} ${ui.frosted} ${s.watch}`}
-                onClick={() => setOpen(true)}
+          ) : null
+        }
+      >
+        <div className={s.stage}>
+          {open && embedId ? (
+            <>
+              <iframe
+                className={s.iframe}
+                src={`https://www.youtube-nocookie.com/embed/${embedId}?rel=0&autoplay=1`}
+                title={intro.ariaLabel}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+            </>
+          ) : (
+            <>
+              <video
+                ref={video}
+                className={s.video}
+                poster={reel.poster.src}
+                aria-label={reel.poster.alt}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                onPlay={() => setPaused(false)}
+                onPause={() => setPaused(true)}
               >
-                <Icon name="play" size={18} />
-                {intro.button}
+                {reel.sources.map((src) => (
+                  <source key={src.src} src={src.src} type={src.type} />
+                ))}
+              </video>
+              {embedId && (
+                <button
+                  ref={watchBtn}
+                  type="button"
+                  className={`${ui.btn} ${ui.frosted} ${s.watch}`}
+                  onClick={() => setOpen(true)}
+                >
+                  <Icon name="play" size={18} />
+                  {intro.button}
+                </button>
+              )}
+              <button
+                type="button"
+                className={s.control}
+                aria-label={paused ? reel.play : reel.pause}
+                onClick={toggle}
+              >
+                <Icon name={paused ? "play" : "pause"} size={18} />
               </button>
-            )}
-            <button type="button" className={s.control} aria-label={paused ? reel.play : reel.pause} onClick={toggle}>
-              <Icon name={paused ? "play" : "pause"} size={18} />
-            </button>
-          </>
-        )}
-      </div>
-    </WindowFrame>
+            </>
+          )}
+        </div>
+      </WindowFrame>
+    </div>
   );
 }

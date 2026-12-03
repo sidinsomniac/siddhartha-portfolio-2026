@@ -40,7 +40,7 @@ export const hero = parseContent("hero", Hero, {
       { src: "/media/hero-reel.webm", type: "video/webm" },
       { src: "/media/hero-reel.mp4", type: "video/mp4" },
     ],
-    barLabel: "intro · 2 min",
+    barLabel: "intro · preview",
     caption: "From my 2-minute intro. The full video is one click away.",
     pause: "Pause the clip",
     play: "Play the clip",

@@ -228,8 +228,22 @@
   background: var(--border-strong);
 }
 
+.barChrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .barLabel {
   margin-left: var(--space-2);
+}
+
+/* Fills the bar's height at its right end */
+.barAction {
+  display: flex;
+  align-self: stretch;
+  margin: -10px -14px -10px auto;
 }
 
 /* ---------- Cards ---------- */
