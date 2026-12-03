@@ -184,7 +184,7 @@ export const FeaturedProject = z.object({
   caption: Text.optional(),
   title: Text,
   summary: Text,
-  chips: z.array(Text).max(6),
+  chips: z.array(Text).max(7),
   highlight: Metric.optional(),
   metrics: z.array(Metric).max(6).optional(),
   link: Link.optional(),
@@ -288,3 +288,16 @@ export const Contact = z.object({
 });
 
 export type SiteContent = z.output<typeof Site>;
+
+// ---------- Privacy page ----------
+
+export const Privacy = z.object({
+  meta: z.object({ title: Text.max(60), description: Text.max(155) }),
+  kicker: Text,
+  title: Text,
+  paragraphs: z.array(Text).min(1),
+  /** The closing line: how to have a message deleted, with the address as a link. */
+  deletion: z.object({ text: Text, email: Link, end: z.string() }),
+  updated: Text,
+  back: Link,
+});

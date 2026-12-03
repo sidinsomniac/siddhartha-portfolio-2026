@@ -13,7 +13,8 @@ import {
 } from "./schema.ts";
 
 // Home page copy. Source: design/pages/Main.dc.html (26 Nov redesign), with the copy changes
-// Siddhartha approved on 2 Dec 2026 after the Impeccable critique (F2, F5, F14, F17, F18, F35).
+// Siddhartha approved on 2 Dec 2026 after the Impeccable critique (F2, F5, F14, F17, F18, F35), and the
+// 3 Dec 2026 copy pass (F6: each claim at most twice; F7: tools in chips, outcomes in sentences).
 // Every number comes from the claims ledger in docs/portfolio-plan.md §2.
 
 export const hero = parseContent("hero", Hero, {
@@ -22,7 +23,7 @@ export const hero = parseContent("hero", Hero, {
   lede: "One person, one point of contact. I design the interface, build it in React and Next.js, and wire in the AI, with nothing lost in a hand-off.",
   audiences: [
     { label: "For founders", text: "I take your product from a Figma file to production, AI features included." },
-    { label: "For teams", text: "I've led 4 pods of 20+ engineers on a large US retail platform." },
+    { label: "For teams", text: "I lead engineering on a large US retail platform: its architecture, its quality bar and the team that ships it." },
   ],
   ctas: {
     primary: { label: "See the work", href: "#work" },
@@ -59,7 +60,7 @@ export const stats = parseContent("stats", Stats, {
     { value: "9+", label: "years shipping production software, since 2017" },
     { value: "20+", label: "engineers led across 4 pods" },
     { value: "100k+", label: "users on the GST, KSRTC and NPCI chatbots I built" },
-    { value: "100%", label: "accessibility score on enterprise micro-frontends" },
+    { value: "100%", label: "accessibility score on a large retail platform" },
     { value: "4.9", star: true, label: "from 30 client reviews, 2017–2019" },
   ],
 });
@@ -156,14 +157,13 @@ export const work = parseContent("work", Work, {
       meta: "Publicis Sapient · Dec 2021 – present",
       title: "Modernizing a large US retail platform",
       summary:
-        "Leading 4 pods (20+ engineers) through the move from a monolith to an Nx polyrepo with micro-frontends, a GraphQL gateway and one accessible design system.",
-      chips: ["Next.js", "React", "TypeScript", "Nx", "GraphQL", "Docker"],
+        "Leading the move from one monolith to separately released apps that share one accessible design system.",
+      chips: ["Next.js", "React", "TypeScript", "Micro-frontends", "Nx", "GraphQL", "Docker"],
       metrics: [
         { value: "−20%", label: "release cycle time" },
         { value: "−22%", label: "API payloads" },
         { value: "−30%", label: "deployment errors" },
         { value: "+40%", label: "test coverage" },
-        { value: "100%", label: "accessibility score" },
         { value: "+15%", label: "user engagement" },
       ],
       note: "Client confidential: words and numbers only",
@@ -238,7 +238,7 @@ export const howIWork = parseContent("howIWork", HowIWork, {
     number: "02",
     kicker: "How I work",
     title: { text: "Built so release day is boring", accent: "boring" },
-    lede: "The same pipeline I run for a 20-engineer enterprise team, sized to fit your project.",
+    lede: "The same pipeline I run on an enterprise platform, sized to fit your project.",
   },
   fixMoment: "The build broke. Your developer went quiet.",
   steps: [
@@ -257,7 +257,7 @@ export const howIWork = parseContent("howIWork", HowIWork, {
     {
       glyph: "</>",
       title: "Quality gates",
-      text: "Code that fails a quality or security scan doesn't merge. Typed, reviewed, built on SOLID.",
+      text: "Code that fails a quality or security scan doesn't merge. Every change is typed and reviewed first.",
       chips: ["SonarQube", "Veracode", "TypeScript"],
     },
     {
@@ -271,7 +271,7 @@ export const howIWork = parseContent("howIWork", HowIWork, {
     label: "What you can count on",
     items: ["Daily progress updates", "Clean, documented code", "You own all the IP", "No ghosting, ever"],
   },
-  proof: "On the enterprise platform, this pipeline cut deployment errors by **30%** and lifted test coverage by **40%**.",
+  proof: "It's the pipeline behind the retail platform's numbers in Selected work: fewer failed deploys, more code under test.",
 });
 
 export const reviews = parseContent("reviews", Reviews, {
@@ -312,13 +312,13 @@ export const experience = parseContent("experience", Experience, {
       summary: "I lead engineering on a large US retail platform: setting architecture, raising the quality bar and growing the team that ships it.",
       bullets: [
         { text: "**Led 4 engineering pods (20+ engineers)**, screened and onboarded **40+ developers**, and wrote the team's engineering playbook." },
-        { text: "Architected the move from a monolith to an Nx-based polyrepo, cutting release cycle time by **20%**." },
-        { text: "Engineered an Apollo GraphQL gateway that reduced API payloads by **22%**, and cut TTFB with Redis caching and stale-while-revalidate." },
-        { text: "Spearheaded Dockerized GitHub Actions pipelines with canary releases and automated rollbacks, reducing deployment errors by **30%**." },
-        { text: "Established a WCAG-compliant design system reaching a **100% accessibility score**, and raised test coverage by **40%** behind SonarQube and Veracode gates." },
+        { text: "Split a monolith into separately released apps, cutting release cycle time by **20%**." },
+        { text: "Built a GraphQL gateway that cut API payloads by **22%**, and used caching so pages start loading sooner." },
+        { text: "Built release pipelines that ship to a few users first and undo a bad deploy on their own, cutting deployment errors by **30%**." },
+        { text: "Built a design system with a **100% accessibility score**, and raised test coverage by **40%** with quality and security checks no change can skip." },
         { text: "Designed an event-driven personalization engine that lifted engagement by **15%**, and the rebrand rollout framework that became the standard." },
       ],
-      chips: ["Next.js", "React", "Redux", "TypeScript", "Nx", "Fastify", "GraphQL", "Docker", "AWS", "Jest", "Storybook"],
+      chips: ["Next.js", "React", "Redux", "TypeScript", "Nx", "Fastify", "GraphQL", "Redis", "Docker", "GitHub Actions", "AWS", "Jest", "Storybook", "SonarQube", "Veracode"],
     },
     {
       id: "connect-global-one",
@@ -360,7 +360,7 @@ export const experience = parseContent("experience", Experience, {
       summary: "Where it started: shipping for real clients from day one.",
       bullets: [
         { text: "Delivered web apps, dashboards, UI design and illustration for small-business clients." },
-        { text: "Earned **30 reviews at 4.9★**, from clients in the United States, Canada and beyond." },
+        { text: "Worked for clients in the United States, Canada and beyond; their reviews are above." },
       ],
       chips: [],
     },
