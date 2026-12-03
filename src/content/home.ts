@@ -370,19 +370,13 @@ export const experience = parseContent("experience", Experience, {
 });
 
 export const credentials = parseContent("credentials", Credentials, {
-  header: {
-    id: "credentials",
-    number: "05",
-    kicker: "Credentials",
-    title: { text: "Certified, and still learning", accent: "learning" },
-  },
+  label: "Credentials",
   items: [
     { issuer: "Microsoft", year: "2026", title: "Azure AI Fundamentals (AI-900)" },
     { issuer: "Publicis Sapient", year: "2024", title: "Web eXcelerator: Full Cycle Developer" },
     { issuer: "University of Helsinki", year: "2021", title: "Full Stack Open" },
     { issuer: "Udacity × Google", year: "2018", title: "Frontend Web Developer Nanodegree (Google India Scholarship)" },
   ],
-  also: "Also: GraphQL and TypeScript (University of Helsinki) · The Complete Web Development Bootcamp 2021 · RxJS 6 · The Complete Web Development Course 2.0 · The Web Developer Bootcamp",
   all: { label: "All certificates on GitHub", href: "https://github.com/sidinsomniac/certificates" },
 });
 
@@ -395,42 +389,38 @@ export const skills = parseContent("skills", Skills, {
   },
   buckets: [
     {
-      glyph: "▦",
       title: "Core architecture",
       lead: "Frontends that many teams can ship into safely.",
       items: ["Micro-frontends", "Nx monorepos", "Design systems", "Redux, NgRx", "Performance", "WCAG"],
     },
     {
-      glyph: "</>",
       title: "Frameworks and languages",
       lead: "My daily tools, at production depth.",
       items: ["React", "Next.js", "TypeScript", "JavaScript (ES6+)", "Angular", "RxJS", "HTML5", "CSS3"],
     },
     {
-      glyph: "⟶",
       title: "Backend and API",
       lead: "Enough backend to own the whole feature, not just the UI.",
       items: ["Node.js", "NestJS", "Fastify", "Express", "GraphQL (Apollo)", "REST", "MongoDB", "Prisma", "Redis"],
     },
     {
-      glyph: "✓",
       title: "Testing, CI/CD and ops",
       lead: "Quality enforced by pipelines, not by memory.",
       items: ["Jest", "React Testing Library", "Playwright", "Storybook", "Docker", "GitHub Actions", "AWS", "SonarQube", "Veracode", "Grafana"],
     },
     {
-      glyph: "✦",
       title: "AI engineering",
       lead: "Shipping conversational AI since 2019, LLM agents today.",
       items: ["LLM integration", "AI agents", "Conversational AI", "Amazon Lex", "React Flow", "AI-assisted development"],
     },
     {
-      glyph: "✎",
       title: "Design",
       lead: "I design what I build, so nothing is lost in hand-off.",
       items: ["Figma", "Adobe XD", "Zeplin", "Wireframing", "Prototyping"],
     },
   ],
+  shown: 4,
+  more: "+{count} more",
 });
 
 export const contact = parseContent("contact", Contact, {

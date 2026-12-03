@@ -246,16 +246,20 @@ export const Experience = z.object({
   education: Text,
 });
 
+/** A compact row at the foot of Experience. */
 export const Credentials = z.object({
-  header: SectionHeader,
+  label: Text,
   items: z.array(z.object({ issuer: Text, year: z.string().regex(/^\d{4}$/), title: Text })).min(1),
-  also: Text,
   all: Link,
 });
 
 export const Skills = z.object({
   header: SectionHeader,
-  buckets: z.array(z.object({ glyph: Glyph, title: Text, lead: Text, items: z.array(Text).min(1) })).min(1),
+  buckets: z.array(z.object({ title: Text, lead: Text, items: z.array(Text).min(1) })).min(1),
+  /** How many items each bucket shows before its "+N more" disclosure. */
+  shown: z.number().int().min(1),
+  /** Disclosure label; {count} is replaced with the number of hidden items. */
+  more: Text.refine((t) => t.includes("{count}"), "needs {count}"),
 });
 
 const Field = z.object({ label: Text, placeholder: Text });

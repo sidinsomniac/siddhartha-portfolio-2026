@@ -124,52 +124,53 @@ export function Experience() {
       <SectionHeading header={header} headingId={titleId(header.id)} />
       <ExperienceTabs roles={roles} label={tabsLabel} />
       <p className={s.edu}>{education}</p>
+      <CredentialsRow />
     </section>
   );
 }
 
-export function Credentials() {
-  const { header, items, also, all } = credentials;
+/** Certificates as one compact row at the foot of Experience. */
+function CredentialsRow() {
+  const { label, items, all } = credentials;
   return (
-    <section id={header.id} className={cx("wrap", ui.section)} aria-labelledby={titleId(header.id)}>
-      <SectionHeading header={header} headingId={titleId(header.id)} />
-      <ul className={s.creds}>
-        {items.map((c) => (
-          <li key={c.title}>
-            <div className={cx(ui.card, s.cred)}>
-              <span className={cx(ui.well, s.wellSm)}>
-                <Icon name="check" size={18} />
-              </span>
-              <p className={cx(ui.meta, s.credIssuer)}>{[c.issuer, c.year].join(" · ")}</p>
-              <h3 className={s.credTitle}>{c.title}</h3>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className={s.credFoot}>
-        <p className={s.also}>{also}</p>
+    <div className={s.creds}>
+      <div className={s.credsHead}>
+        <Kicker as="h3" id="credentials-title">
+          {label}
+        </Kicker>
         <TextLink href={all.href} icon="external">
           {all.label}
         </TextLink>
       </div>
-    </section>
+      <ul className={s.credList} aria-labelledby="credentials-title">
+        {items.map((c) => (
+          <li key={c.title}>
+            <p className={s.credTitle}>{c.title}</p>
+            <p className={cx(ui.meta, s.credIssuer)}>{[c.issuer, c.year].join(" · ")}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 export function Capabilities() {
-  const { header, buckets } = skills;
+  const { header, buckets, shown, more } = skills;
   return (
     <section id={header.id} className={cx("wrap", ui.section)} aria-labelledby={titleId(header.id)}>
       <SectionHeading header={header} headingId={titleId(header.id)} />
       <ul className={s.caps}>
         {buckets.map((b) => (
           <li key={b.title} className={s.cap}>
-            <span className={cx(ui.well, s.wellSm)}>
-              <Icon name={GLYPH_ICON[b.glyph] ?? "spark"} size={18} />
-            </span>
             <h3 className={s.capTitle}>{b.title}</h3>
             <p className={s.capLead}>{b.lead}</p>
-            <p className={s.capItems}>{b.items.join(" · ")}</p>
+            <p className={s.capItems}>{b.items.slice(0, shown).join(" · ")}</p>
+            {b.items.length > shown && (
+              <details className={s.capMore}>
+                <summary>{more.replace("{count}", String(b.items.length - shown))}</summary>
+                <p className={s.capItems}>{b.items.slice(shown).join(" · ")}</p>
+              </details>
+            )}
           </li>
         ))}
       </ul>

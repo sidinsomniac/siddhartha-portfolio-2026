@@ -61,7 +61,7 @@ export function Chips({ items, label }: { items: string[]; label?: string }) {
   );
 }
 
-export function Kicker({ children, as: Tag = "p", id }: { children: ReactNode; as?: "p" | "h2"; id?: string }) {
+export function Kicker({ children, as: Tag = "p", id }: { children: ReactNode; as?: "p" | "h2" | "h3"; id?: string }) {
   return (
     <Tag id={id} className={s.kicker}>
       {children}
