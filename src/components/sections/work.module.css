@@ -173,19 +173,25 @@
   box-shadow: var(--shadow-float);
 }
 
+/* Two phones, large enough to read: they rise from the bottom edge and the box crops them, so the
+   top of each screen (the diagnosis, the chart) gets the space */
 .phones {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 10px;
+  gap: 4%;
   aspect-ratio: 16 / 10;
-  padding: 10px;
+  padding: 6% 6% 0;
+  overflow: hidden;
 }
 
 .phones > * {
-  height: 100%;
+  flex: none;
+  width: 40%;
+  height: auto;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
 }
 
 .concept {

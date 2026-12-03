@@ -35,7 +35,7 @@ function VisualBody({ visual, sizes }: { visual: Visual; sizes: string }) {
       return (
         <div className={s.phones}>
           {visual.items.map((m, i) => (
-            <MediaFrame key={i} media={m} sizes="140px" />
+            <MediaFrame key={i} media={m} sizes="(max-width: 720px) 120px, 240px" />
           ))}
         </div>
       );
