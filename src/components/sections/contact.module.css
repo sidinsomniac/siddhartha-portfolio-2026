@@ -235,13 +235,27 @@ textarea.input {
   margin-top: -20px;
 }
 
+/* Phones: the pitch, then the form, then who and the other ways to reach me. Sending is the goal,
+   so the form shouldn't sit below a screen of links. */
 @media (max-width: 720px) {
   .inner {
-    gap: var(--space-12);
+    flex-direction: column;
+    gap: 20px;
     padding-top: var(--space-12);
   }
 
+  .side {
+    display: contents;
+  }
+
   .form {
+    order: 1;
+    margin: var(--space-4) 0;
     padding: 20px;
+  }
+
+  .person,
+  .links {
+    order: 2;
   }
 }
