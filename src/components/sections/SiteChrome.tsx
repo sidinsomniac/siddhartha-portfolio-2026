@@ -1,10 +1,12 @@
+import { hero } from "@/content/home.ts";
+import { isPlaceholder } from "@/content/placeholder.ts";
 import { site } from "@/content/site.ts";
-import { ButtonLink } from "@/components/ui/primitives.tsx";
-import { NavLinks } from "./NavLinks.tsx";
+import { HeaderNav } from "./HeaderNav.tsx";
 import s from "./chrome.module.css";
 
 export function SiteHeader() {
   const { nav } = site;
+  const resume = hero.ctas.resume;
   return (
     <header className={s.header}>
       <nav className={`wrap ${s.nav}`} aria-label={nav.label}>
@@ -12,10 +14,14 @@ export function SiteHeader() {
           {nav.brand}
         </a>
         <div className={s.right}>
-          <NavLinks links={nav.links} />
-          <ButtonLink href={nav.cta.href} size="small">
-            {nav.cta.label}
-          </ButtonLink>
+          <HeaderNav
+            label={nav.label}
+            links={nav.links}
+            cta={nav.cta}
+            resume={isPlaceholder(resume.href) ? null : resume}
+            openMenu={nav.openMenu}
+            closeMenu={nav.closeMenu}
+          />
         </div>
       </nav>
     </header>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contact, experience, hero } from "../src/content/home.ts";
+import { site } from "../src/content/site.ts";
 
 const YOUTUBE = /youtube|ytimg|googlevideo/;
 const isPaused = (page: Page) => page.locator("#top video").evaluate((v: HTMLVideoElement) => v.paused);
@@ -108,4 +109,34 @@ test("until sending exists, a submit keeps the message and says to email instead
   await expect(form.getByRole("alert")).toHaveText(contact.form.error);
   await expect(page).toHaveURL(/\/$/);
   await expect(form.getByLabel(contact.form.message.label)).toHaveValue("Hello");
+});
+
+test.describe("phone menu", () => {
+  test("opens a sheet, closes on Esc with focus back, and a link closes it", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "desktop shows the links inline");
+    await page.goto("/");
+    const open = page.getByRole("button", { name: site.nav.openMenu });
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    await open.click();
+    const sheet = page.getByRole("dialog", { name: site.nav.label });
+    await expect(sheet).toBeVisible();
+    await expect(open).toHaveAttribute("aria-expanded", "true");
+    await expect(sheet.getByRole("link")).toHaveCount(site.nav.links.length + 1);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.click();
+    await sheet.getByRole("link", { name: site.nav.links[0]!.label, exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(site.nav.links[0]!.href + "$"));
+  });
+});
+
+test("the header marks the section being read, and steps its button back at Contact", async ({ page }) => {
+  await page.goto("/#experience");
+  const nav = page.getByRole("navigation", { name: site.nav.label });
+  await expect(nav.locator("a[aria-current=location]").first()).toHaveAttribute("href", "#experience");
+  await page.goto("/#contact");
+  await expect(nav.getByRole("link", { name: site.nav.cta.label })).toHaveAttribute("aria-current", "location");
 });
