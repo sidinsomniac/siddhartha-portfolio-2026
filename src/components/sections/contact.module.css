@@ -237,6 +237,18 @@ textarea.input {
 
 /* Phones: the pitch, then the form, then who and the other ways to reach me. Sending is the goal,
    so the form shouldn't sit below a screen of links. */
+.privacy {
+  margin-top: -8px;
+  font-size: var(--type-small-size);
+  color: var(--ink-muted);
+}
+
+.privacy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 @media (max-width: 720px) {
   .inner {
     flex-direction: column;

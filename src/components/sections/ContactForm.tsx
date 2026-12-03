@@ -18,6 +18,7 @@ type Props = {
   defaultPlaceholder: string;
   submit: string;
   error: string;
+  privacy: { label: string; href: string };
 };
 
 /**
@@ -106,6 +107,9 @@ export function ContactForm(f: Props) {
       </button>
       <p role="alert" className={s.error}>
         {failed ? f.error : null}
+      </p>
+      <p className={s.privacy}>
+        <a href={f.privacy.href}>{f.privacy.label}</a>
       </p>
     </form>
   );

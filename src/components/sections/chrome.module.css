@@ -95,8 +95,14 @@
   min-height: 44px;
 }
 
-.footerInner a:hover {
+.footerInner a:hover,
+.footerInner a[aria-current] {
   color: var(--cyan);
+}
+
+.footerLinks {
+  display: flex;
+  gap: var(--space-6);
 }
 
 /* ---------- Phone menu ---------- */

@@ -143,3 +143,13 @@ test("the header marks the section being read, and steps its button back at Cont
   await jump("contact");
   await expect(nav.getByRole("link", { name: site.nav.cta.label })).toHaveAttribute("aria-current", "location");
 });
+
+test("the form's privacy link opens /privacy, whose header leads back to home sections", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the header links are checked on desktop; the phone menu reuses them");
+  await page.goto("/");
+  await page.getByRole("link", { name: contact.form.privacy.label }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  const nav = page.getByRole("navigation", { name: site.nav.label });
+  await expect(nav.getByRole("link", { name: site.nav.links[0]!.label, exact: true })).toHaveAttribute("href", "/#work");
+  await expect(nav.locator("[aria-current]")).toHaveCount(0);
+});

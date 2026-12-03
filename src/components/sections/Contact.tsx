@@ -61,6 +61,7 @@ export function Contact() {
           defaultPlaceholder={form.defaultPlaceholder}
           submit={form.submit}
           error={form.error}
+          privacy={form.privacy}
         />
       </div>
     </section>
