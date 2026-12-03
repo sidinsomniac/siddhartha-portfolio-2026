@@ -69,6 +69,16 @@ export function HeaderNav({ label, links, cta, resume, openMenu, closeMenu }: Pr
   };
   const hide = () => sheet.current?.close();
 
+  // Widening past the phone layout (rotation, resizing) closes the sheet: its button is gone there
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 721px)");
+    const onChange = () => {
+      if (wide.matches) sheet.current?.close();
+    };
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <>
       <ul className={s.links}>
