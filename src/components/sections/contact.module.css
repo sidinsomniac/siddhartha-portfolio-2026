@@ -237,6 +237,58 @@ textarea.input {
 
 /* Phones: the pitch, then the form, then who and the other ways to reach me. Sending is the goal,
    so the form shouldn't sit below a screen of links. */
+/* Field-level message, tied to its input with aria-describedby */
+.fieldError {
+  font-size: var(--type-label-size);
+  color: var(--red-soft);
+}
+
+.input[aria-invalid] {
+  border-color: var(--red-soft);
+}
+
+.submit[aria-disabled] {
+  cursor: progress;
+  opacity: 0.8;
+}
+
+/* Off-screen, not display:none, so naive bots still fill it */
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* The thank-you that replaces the form once it's sent */
+.sent {
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 320px;
+  animation: sent-in var(--dur-base) var(--ease-out);
+}
+
+.sentWell {
+  color: var(--cyan);
+}
+
+.sentText {
+  max-width: 36ch;
+  font-family: var(--font-display);
+  font-size: var(--type-title-size);
+  font-weight: 700;
+  line-height: 1.3;
+  outline: none; /* focused only so screen readers land on it; it is not interactive */
+}
+
+@keyframes sent-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 .privacy {
   margin-top: -8px;
   font-size: var(--type-small-size);

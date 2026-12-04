@@ -99,16 +99,58 @@ test("swipe rows take keyboard focus only when they scroll", async ({ page, isMo
   }
 });
 
-test("until sending exists, a submit keeps the message and says to email instead", async ({ page }) => {
-  await page.goto("/");
-  const form = page.getByRole("form", { name: contact.form.label });
-  await form.getByLabel(contact.form.name.label).fill("Test Person");
-  await form.getByLabel(contact.form.email.label).fill("test@example.com");
-  await form.getByLabel(contact.form.message.label).fill("Hello");
-  await form.getByRole("button", { name: contact.form.submit }).click();
-  await expect(form.getByRole("alert")).toHaveText(contact.form.error);
-  await expect(page).toHaveURL(/\/$/);
-  await expect(form.getByLabel(contact.form.message.label)).toHaveValue("Hello");
+test.describe("contact form", () => {
+  const fill = async (page: Page) => {
+    const form = page.getByRole("form", { name: contact.form.label });
+    await form.getByLabel(contact.form.name.label).fill("Test Person");
+    await form.getByLabel(contact.form.email.label).fill("test@example.com");
+    await form.getByLabel(contact.form.message.label).fill("Hello");
+    return form;
+  };
+
+  test("an empty submit names each missing field and focuses the first, without sending", async ({ page }) => {
+    let calls = 0;
+    await page.route("**/api/contact", (route) => {
+      calls++;
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("/");
+    const form = page.getByRole("form", { name: contact.form.label });
+    await form.getByRole("button", { name: contact.form.submit }).click();
+    const name = form.getByLabel(contact.form.name.label);
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAccessibleDescription(contact.form.fieldErrors.name);
+    await expect(form.getByText(contact.form.fieldErrors.email)).toBeVisible();
+    await expect(form.getByText(contact.form.fieldErrors.message)).toBeVisible();
+    expect(calls).toBe(0);
+  });
+
+  test("a sent message swaps the form for a thank-you that names the sender", async ({ page }) => {
+    let sent: Record<string, unknown> | null = null;
+    await page.route("**/api/contact", async (route) => {
+      sent = route.request().postDataJSON() as Record<string, unknown>;
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("/");
+    const form = await fill(page);
+    await form.getByText(contact.form.intents[0]!.label).click();
+    await form.getByRole("button", { name: contact.form.submit }).click();
+    const thanks = page.getByRole("status").filter({ hasText: "Test Person" });
+    await expect(thanks).toHaveText(contact.form.success.replace("{name}", "Test Person"));
+    await expect(thanks).toBeFocused();
+    expect(sent).toMatchObject({ name: "Test Person", email: "test@example.com", message: "Hello", intent: contact.form.intents[0]!.value, website: "" });
+  });
+
+  test("a failed send keeps the message and says to email instead", async ({ page }) => {
+    await page.route("**/api/contact", (route) => route.fulfill({ status: 502, json: { error: "Couldn't send" } }));
+    await page.goto("/");
+    const form = await fill(page);
+    await form.getByRole("button", { name: contact.form.submit }).click();
+    await expect(form.getByRole("alert")).toHaveText(contact.form.error);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(form.getByLabel(contact.form.message.label)).toHaveValue("Hello");
+  });
 });
 
 test.describe("phone menu", () => {

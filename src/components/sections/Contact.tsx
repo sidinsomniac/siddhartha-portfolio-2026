@@ -60,7 +60,11 @@ export function Contact() {
           message={form.message}
           defaultPlaceholder={form.defaultPlaceholder}
           submit={form.submit}
+          sending={form.sending}
+          success={form.success}
           error={form.error}
+          fieldErrors={form.fieldErrors}
+          honeypot={form.honeypot}
           privacy={form.privacy}
         />
       </div>

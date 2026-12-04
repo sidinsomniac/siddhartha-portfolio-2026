@@ -145,7 +145,12 @@ export const work = parseContent("work", Work, {
       slug: "askdisha",
       size: "wide",
       meta: "CoRover · 2019",
-      visual: { kind: "placeholder", label: "[IMG AskDisha screenshot 16:9]", ratio: "16 / 9" },
+      visual: {
+        kind: "image",
+        src: "/media/askdisha.webp",
+        alt: "AskDisha answering two IRCTC questions, with links for group bookings and station details",
+        ratio: "16 / 9",
+      },
       caption: "Disha as it runs today · I built its 2019 frontend",
       title: "IRCTC AskDisha",
       summary: "The frontend for Disha, IRCTC's NLP-powered AI chatbot and India's largest.",
@@ -177,7 +182,12 @@ export const work = parseContent("work", Work, {
         title: "AI Spire",
         meta: "Aspire Hackathon 2024",
         summary: "A visual AI workflow builder: chain files, prompts and LLM calls on a canvas. Demoed as a screenshot-to-code agent.",
-        visual: { kind: "placeholder", label: "[IMG AI Spire screenshot 16:10]", ratio: "16 / 10" },
+        visual: {
+          kind: "image",
+          src: "/media/aispire.webp",
+          alt: "AI Spire canvas: a file picker, a prompt factory and an LLM conversation chained into a render step",
+          ratio: "16 / 10",
+        },
       },
       {
         title: "Pestiary",
@@ -460,6 +470,12 @@ export const contact = parseContent("contact", Contact, {
     sending: "Sending…",
     success: "Thanks, {name}. Your message is in my inbox, and I'll reply within 2 working days.",
     error: "That didn't send. Your message is still here: try again, or email me directly.",
+    fieldErrors: {
+      name: "Add your name, so I know who I'm replying to.",
+      email: "Add an email address I can reply to, like name@company.com.",
+      message: "Add a few words about what you need.",
+    },
+    honeypot: "Leave this field empty",
     privacy: { label: "How I handle your message", href: "/privacy" },
   },
 });

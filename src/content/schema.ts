@@ -283,6 +283,10 @@ export const Contact = z.object({
     sending: Text,
     success: Text.refine((v) => v.includes("{name}"), "success message must contain {name}"),
     error: Text,
+    /** Shown under a field when it's missing or malformed. */
+    fieldErrors: z.object({ name: Text, email: Text, message: Text }),
+    /** Label of the hidden honeypot field; only bots and screen-reader-less parsers see it. */
+    honeypot: Text,
     privacy: Link,
   }),
 });
