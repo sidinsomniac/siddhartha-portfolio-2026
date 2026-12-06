@@ -1,6 +1,10 @@
-/* Selected work: featured bento (7/5, 5/7, 12) and the More builds row */
+/* Selected work: featured bento (7 + 5, 12, 4 + 4 + 4) and the More builds row.
+   Each slot sets its preview shape (--slot), so cards in a row line up whatever the screenshot's
+   proportions. A narrow card takes its preview height from the wide card beside it: the height of
+   a 16:10 preview in 7 of 12 columns, worked out from the grid's own width. */
 
 .featured {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 20px;
@@ -9,11 +13,22 @@
   list-style: none;
 }
 
-.wide { grid-column: span 7; }
-.narrow { grid-column: span 5; }
+.wide { grid-column: span 7; --slot: 16 / 10; }
+.narrow {
+  grid-column: span 5;
+  --slot: auto;
+  /* (wide card width − its padding − the frame border) ÷ 1.6 */
+  --row-h: calc((((100cqw - 11 * 20px) * 7 / 12 + 6 * 20px) - 2 * var(--space-6) - 2px) / 1.6);
+}
+
+.narrow .shot > :last-child {
+  height: var(--row-h);
+}
 .full { grid-column: span 12; }
+.third { grid-column: span 4; --slot: 4 / 3; }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -21,7 +36,61 @@
   padding: var(--space-6);
 }
 
+/* A card with a case-study page: its title link stretches over the whole card */
+.linked {
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.linked:hover,
+.linked:focus-within {
+  border-color: var(--cyan-tint-35);
+}
+
+.cardLink {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.cardLink:focus-visible::after {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.read {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.linked:hover .read svg {
+  transform: translateX(3px);
+}
+
+.read svg {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+/* The play link stays its own target above the card link */
+.play {
+  position: relative;
+  z-index: 2;
+}
+
 .fullCard {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -320,7 +389,7 @@
 
 .more {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   align-items: start;
   gap: 20px;
   padding: 0;
@@ -328,6 +397,7 @@
 }
 
 .moreCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -360,6 +430,22 @@
   .wide,
   .narrow {
     grid-column: span 12;
+    --slot: 16 / 10;
+  }
+
+  .narrow .shot > :last-child {
+    height: auto;
+  }
+
+  /* Three cards wrap 2 + 1; the last one spans the row */
+  .third {
+    grid-column: span 6;
+    --slot: 16 / 10;
+  }
+
+  .third:has(+ .full),
+  .third:last-child {
+    grid-column: span 12;
   }
 
   .more {
@@ -368,6 +454,10 @@
 }
 
 @media (max-width: 720px) {
+  .third {
+    grid-column: span 12;
+  }
+
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { work } from "@/content/home.ts";
+import { hasPage } from "@/content/cases/index.ts";
 import type { FeaturedProject, MoreBuild, Visual as VisualSchema } from "@/content/schema.ts";
 import { Icon } from "@/components/ui/Icon.tsx";
 import { SwipeList } from "@/components/ui/SwipeList.tsx";
@@ -13,27 +14,33 @@ type More = z.output<typeof MoreBuild>;
 const SIZES = {
   wide: "(max-width: 960px) 100vw, 640px",
   narrow: "(max-width: 960px) 100vw, 460px",
+  third: "(max-width: 720px) 100vw, (max-width: 960px) 50vw, 380px",
   more: "(max-width: 720px) 280px, (max-width: 960px) 50vw, 280px",
 };
 
-/** What fills a card's preview slot. Decorative mock-ups are hidden from screen readers. */
-function VisualBody({ visual, sizes }: { visual: Visual; sizes: string }) {
+/**
+ * What fills a card's preview slot. Decorative mock-ups are hidden from screen readers.
+ * `ratio` overrides the media's own shape, so every card in a row has the same preview height
+ * whatever the screenshot's proportions; the image is cropped to fit (object-fit: cover).
+ */
+function VisualBody({ visual, sizes, ratio }: { visual: Visual; sizes: string; ratio?: string | undefined }) {
+  const shape = ratio ? { aspectRatio: ratio } : undefined;
   switch (visual.kind) {
     case "image":
     case "placeholder":
-      return <MediaFrame media={visual} sizes={sizes} />;
+      return <MediaFrame media={ratio ? { ...visual, ratio } : visual} sizes={sizes} />;
     case "pair":
       if (visual.layout === "overlay") {
         const [main, inset] = visual.items;
         return (
           <>
-            <MediaFrame media={main} sizes={sizes} />
+            <MediaFrame media={ratio ? { ...main, ratio } : main} sizes={sizes} />
             <MediaFrame media={inset} sizes="280px" className={s.overlay} />
           </>
         );
       }
       return (
-        <div className={s.phones}>
+        <div className={s.phones} style={shape}>
           {visual.items.map((m, i) => (
             <MediaFrame key={i} media={m} sizes="(max-width: 720px) 120px, 240px" />
           ))}
@@ -41,7 +48,7 @@ function VisualBody({ visual, sizes }: { visual: Visual; sizes: string }) {
       );
     case "terminal":
       return (
-        <div className={s.terminal} aria-hidden="true">
+        <div className={s.terminal} style={shape} aria-hidden="true">
           {visual.lines.map((l) => (
             <span key={l}>{l}</span>
           ))}
@@ -53,7 +60,7 @@ function VisualBody({ visual, sizes }: { visual: Visual; sizes: string }) {
       );
     case "concept":
       return (
-        <div className={s.concept} aria-hidden="true">
+        <div className={s.concept} style={shape} aria-hidden="true">
           <div className={s.ask}>
             <Icon name="spark" size={16} />
             <span>
@@ -75,21 +82,22 @@ function VisualBody({ visual, sizes }: { visual: Visual; sizes: string }) {
   }
 }
 
-function Preview({ visual, barLabel, caption, badge, accent, sizes }: {
+function Preview({ visual, barLabel, caption, badge, accent, sizes, ratio }: {
   visual: Visual;
   barLabel?: string | undefined;
   caption?: string | undefined;
   badge?: string | undefined;
   accent?: boolean;
   sizes: string;
+  ratio?: string | undefined;
 }) {
   const body = barLabel ? (
     <WindowFrame label={barLabel} className={cx(s.shot, accent && s.accent)}>
-      <VisualBody visual={visual} sizes={sizes} />
+      <VisualBody visual={visual} sizes={sizes} ratio={ratio} />
     </WindowFrame>
   ) : (
     <div className={s.shot}>
-      <VisualBody visual={visual} sizes={sizes} />
+      <VisualBody visual={visual} sizes={sizes} ratio={ratio} />
       {badge && <span className={s.badge}>{badge}</span>}
     </div>
   );
@@ -102,21 +110,51 @@ function Preview({ visual, barLabel, caption, badge, accent, sizes }: {
   );
 }
 
+/** The play link opens the hosted app in a new tab; it sits above the card's own link. */
+function PlayLink({ link }: { link: { label: string; href: string } }) {
+  return (
+    <a href={link.href} className={cx(ui.link, s.play)} target="_blank" rel="noopener noreferrer">
+      {link.label}
+      <span className="sr-only">{work.newTab}</span>
+      <Icon name="external" size={16} />
+    </a>
+  );
+}
+
 function FeaturedCard({ p }: { p: Featured }) {
+  const page = hasPage(p.slug);
   const status = p.status && <span className={cx(s.status, p.status.kind === "live" && s.isLive)}>{p.status.label}</span>;
-  const foot = (p.link || p.note) && (
+  // With a case-study page, the title is the card's one link and it covers the whole card.
+  const title = page ? (
+    <a href={`/work/${p.slug}`} className={s.cardLink}>
+      {p.title}
+    </a>
+  ) : (
+    p.title
+  );
+  const foot = (p.link || p.note || p.play || page) && (
     <div className={s.foot}>
+      {p.play && <PlayLink link={p.play} />}
       {p.link && <TextLink href={p.link.href}>{p.link.label}</TextLink>}
+      {page && (
+        <span className={s.read} aria-hidden="true">
+          {work.read}
+          <Icon name="arrowRight" size={16} />
+        </span>
+      )}
       {p.note && <p className={s.note}>{p.note}</p>}
     </div>
   );
 
   if (p.size === "full") {
     return (
-      <article className={cx(ui.card, s.fullCard)}>
+      <article className={cx(ui.card, s.fullCard, page && s.linked)}>
         <div className={s.fullCopy}>
-          <p className={ui.meta}>{p.meta}</p>
-          <h3 className={s.h3}>{p.title}</h3>
+          <div className={s.metaRow}>
+            <p className={ui.meta}>{p.meta}</p>
+            {status}
+          </div>
+          <h3 className={s.h3}>{title}</h3>
           <p className={s.summary}>{p.summary}</p>
           <Chips items={p.chips} />
           {foot}
@@ -124,7 +162,7 @@ function FeaturedCard({ p }: { p: Featured }) {
         {/* Words and numbers (the retail card), or a screenshot beside the copy */}
         {!p.metrics && p.visual && (
           <div className={s.fullVisual}>
-            <Preview visual={p.visual} barLabel={p.barLabel} caption={p.caption} sizes={SIZES.wide} />
+            <Preview visual={p.visual} barLabel={p.barLabel} caption={p.caption} accent={p.status?.kind === "progress"} sizes={SIZES.wide} ratio="16 / 10" />
           </div>
         )}
         {p.metrics && (
@@ -142,16 +180,23 @@ function FeaturedCard({ p }: { p: Featured }) {
   }
 
   return (
-    <article className={cx(ui.card, s.card)}>
+    <article className={cx(ui.card, s.card, page && s.linked)}>
       {p.visual && (
-        <Preview visual={p.visual} barLabel={p.barLabel} caption={p.caption} accent={p.status?.kind === "progress"} sizes={SIZES[p.size]} />
+        <Preview
+          visual={p.visual}
+          barLabel={p.barLabel}
+          caption={p.caption}
+          accent={p.status?.kind === "progress"}
+          sizes={SIZES[p.size]}
+          ratio="var(--slot)"
+        />
       )}
       <div className={s.metaRow}>
         <p className={ui.meta}>{p.meta}</p>
         {status}
       </div>
       <div>
-        <h3 className={s.h3}>{p.title}</h3>
+        <h3 className={s.h3}>{title}</h3>
         <p className={s.summary}>{p.summary}</p>
       </div>
       <Chips items={p.chips} />
@@ -161,8 +206,9 @@ function FeaturedCard({ p }: { p: Featured }) {
 }
 
 function MoreCard({ m, index, total }: { m: More; index: number; total: number }) {
+  const page = m.slug !== undefined && hasPage(m.slug);
   return (
-    <article className={cx(ui.card, s.moreCard)}>
+    <article className={cx(ui.card, s.moreCard, page && s.linked)}>
       <Preview visual={m.visual} badge={m.badge} sizes={SIZES.more} />
       <div className={s.metaRow}>
         <p className={ui.meta}>{m.meta}</p>
@@ -171,12 +217,26 @@ function MoreCard({ m, index, total }: { m: More; index: number; total: number }
         </span>
       </div>
       <div>
-        <h4 className={s.h4}>{m.title}</h4>
+        <h4 className={s.h4}>
+          {page ? (
+            <a href={`/work/${m.slug}`} className={s.cardLink}>
+              {m.title}
+            </a>
+          ) : (
+            m.title
+          )}
+        </h4>
         <p className={s.moreSummary}>{m.summary}</p>
       </div>
-      {(m.link || m.note) && (
+      {(m.link || m.note || page) && (
         <div className={s.foot}>
           {m.link && <TextLink href={m.link.href}>{m.link.label}</TextLink>}
+          {page && (
+            <span className={s.read} aria-hidden="true">
+              {work.read}
+              <Icon name="arrowRight" size={16} />
+            </span>
+          )}
           {m.note && <p className={s.note}>{m.note}</p>}
         </div>
       )}
