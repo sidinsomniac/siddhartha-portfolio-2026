@@ -163,7 +163,9 @@ test.describe("phone menu", () => {
     const sheet = page.getByRole("dialog", { name: site.nav.label });
     await expect(sheet).toBeVisible();
     await expect(open).toHaveAttribute("aria-expanded", "true");
-    await expect(sheet.getByRole("link")).toHaveCount(site.nav.links.length + 1);
+    // The links, "Let's talk" and the résumé
+    await expect(sheet.getByRole("link")).toHaveCount(site.nav.links.length + 2);
+    await expect(sheet.getByRole("link", { name: hero.ctas.resume.label })).toHaveAttribute("href", hero.ctas.resume.href);
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(open).toBeFocused();
