@@ -173,7 +173,7 @@ export const work = parseContent("work", Work, {
       },
       title: "Tarmika",
       summary: "A US commercial insurance quoting platform for independent agents. I led its development as it grew from 1k to 10k+ users.",
-      chips: ["Shared ES6 libraries", "Auth", "CSP"],
+      chips: ["Angular 11", "Shared ES6 libraries", "Auth", "CSP"],
     },
     {
       slug: "python-trainer",
@@ -189,7 +189,8 @@ export const work = parseContent("work", Work, {
       },
       title: "Python trainer",
       summary: "Learn Python from zero in the browser. Real Python runs in the page, tests check every exercise, and the help asks questions instead of giving answers.",
-      chips: ["Pyodide","Web Workers","React"],
+      chips: ["Pyodide", "Web Workers", "React"],
+      play: { label: "Play it", href: "https://sidinsomniac.github.io/python-learner/" },
     },
     {
       slug: "dsa-trainer",
@@ -205,7 +206,8 @@ export const work = parseContent("work", Work, {
       },
       title: "DSA trainer",
       summary: "Whiteboard rounds for algorithm interviews: plan the pattern and the cost, then code, and watch your own code run step by step.",
-      chips: ["TypeScript","Sandboxed iframe","SVG"],
+      chips: ["TypeScript", "Sandboxed iframe", "SVG"],
+      play: { label: "Play it", href: "https://sidinsomniac.github.io/red-pill/" },
     },
     {
       slug: "system-design-trainer",
@@ -221,7 +223,8 @@ export const work = parseContent("work", Work, {
       },
       title: "System-design trainer",
       summary: "Machine coding in real React against hidden tests, and system design on a canvas that simulates traffic and failures.",
-      chips: ["React Flow","axe-core","Simulation"],
+      chips: ["React Flow", "axe-core", "Simulation"],
+      play: { label: "Play it", href: "https://sidinsomniac.github.io/built-in-a-cave/" },
     },
     {
       slug: "tinyfold",

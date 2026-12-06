@@ -69,3 +69,16 @@ test("a screenshot opens full size, and Esc closes it with focus back on the thu
   await expect(dialog).toHaveCount(0);
   await expect(thumb).toBeFocused();
 });
+
+test("Play links open the hosted game in a new tab, on the card and on the page", async ({ page }) => {
+  const game = work.featured.find((p) => p.play)!;
+  await page.goto("/");
+  const cardPlay = page.locator(`#work li#${game.slug}`).getByRole("link", { name: new RegExp(`^${game.play!.label}`) });
+  await expect(cardPlay).toHaveAttribute("href", game.play!.href);
+  await expect(cardPlay).toHaveAttribute("target", "_blank");
+  await expect(cardPlay).toHaveAttribute("rel", /noopener/);
+  await page.goto(`/work/${game.slug}`);
+  const pagePlay = page.getByRole("link", { name: new RegExp(`^${game.play!.label}`) });
+  await expect(pagePlay).toHaveAttribute("href", game.play!.href);
+  await expect(pagePlay).toHaveAttribute("target", "_blank");
+});

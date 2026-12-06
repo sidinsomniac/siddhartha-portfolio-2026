@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon.tsx";
 import { RichText } from "@/components/ui/RichText.tsx";
 import { ButtonLink, Chips, cx, Kicker, MediaFrame, ui } from "@/components/ui/primitives.tsx";
 import { type Case, caseChrome, cases } from "@/content/cases/index.ts";
+import { work } from "@/content/home.ts";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -154,6 +155,7 @@ export default async function CasePage({ params }: Params) {
             {c.play && (
               <a href={c.play.href} className={cx(ui.btn, ui.primary, s.play)} target="_blank" rel="noopener noreferrer">
                 {c.play.label}
+                <span className="sr-only">{work.newTab}</span>
                 <Icon name="external" size={16} />
               </a>
             )}

@@ -25,6 +25,7 @@ export const dsaTrainer = {
     ratio: "1248 / 560",
     caption: "Run your code and replay it on a real input, one step at a time",
   },
+  play: { label: "Play it", href: "https://sidinsomniac.github.io/red-pill/" },
   chips: ["React", "TypeScript", "Sucrase", "Acorn", "Sandboxed iframe", "SVG", "Vitest", "Playwright"],
   blocks: [
     {

@@ -25,6 +25,7 @@ export const systemDesignTrainer = {
     ratio: "888 / 659",
     caption: "Wire up a design, run the simulation, and see which part breaks first",
   },
+  play: { label: "Play it", href: "https://sidinsomniac.github.io/built-in-a-cave/" },
   chips: ["React", "TypeScript", "React Flow", "Sucrase", "axe-core", "Testing Library", "Vitest", "Playwright"],
   blocks: [
     {

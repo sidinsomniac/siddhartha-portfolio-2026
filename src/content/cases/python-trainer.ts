@@ -25,6 +25,7 @@ export const pythonTrainer = {
     ratio: "728 / 473",
     caption: "The replay steps through your own code a line at a time, with every variable shown",
   },
+  play: { label: "Play it", href: "https://sidinsomniac.github.io/python-learner/" },
   chips: ["React", "TypeScript", "Pyodide", "Web Workers", "CodeMirror", "Zustand", "Vitest", "Playwright"],
   blocks: [
     {
