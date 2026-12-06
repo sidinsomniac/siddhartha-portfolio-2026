@@ -199,3 +199,16 @@ jobs:
 
       - if: ${{ steps.cf.outputs.ready == 'true' }}
         run: npx wrangler deploy --message "main at ${GITHUB_SHA::7}"
+
+      # The contact form's Resend key lives in GitHub secrets; the Worker reads it from Cloudflare.
+      # Copy it across after each deploy (a no-op change when it's the same key).
+      - name: Set the Resend key on the Worker
+        if: ${{ steps.cf.outputs.ready == 'true' }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ]; then
+            echo "::warning::RESEND_API_KEY not set: the contact form will answer \"Sending isn't set up\"."
+            exit 0
+          fi
+          printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY
