@@ -121,6 +121,12 @@ function FeaturedCard({ p }: { p: Featured }) {
           <Chips items={p.chips} />
           {foot}
         </div>
+        {/* Words and numbers (the retail card), or a screenshot beside the copy */}
+        {!p.metrics && p.visual && (
+          <div className={s.fullVisual}>
+            <Preview visual={p.visual} barLabel={p.barLabel} caption={p.caption} sizes={SIZES.wide} />
+          </div>
+        )}
         {p.metrics && (
           <dl className={s.metrics}>
             {p.metrics.map((m) => (
