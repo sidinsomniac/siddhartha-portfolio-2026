@@ -451,7 +451,7 @@ export const contact = parseContent("contact", Contact, {
     { label: "linkedin.com/in/chatterjeesid", hint: "LinkedIn ↗", href: "https://www.linkedin.com/in/chatterjeesid/" },
     { label: "github.com/sidinsomniac", hint: "GitHub ↗", href: "https://github.com/sidinsomniac" },
     { label: "Résumé (PDF)", hint: "Download ↓", href: "/Siddhartha_Chatterjee_Resume.pdf" },
-    { label: "Book a 20-minute call", hint: "[CAL link] ↗", href: "[CAL link]" },
+    { label: "Book a 20-minute call", hint: "Cal.com ↗", href: "https://cal.com/20-minute-intro-call-kfus" },
   ],
   form: {
     label: "Contact form",
