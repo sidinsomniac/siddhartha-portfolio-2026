@@ -28,7 +28,7 @@ export const hero = parseContent("hero", Hero, {
   ctas: {
     primary: { label: "See the work", href: "#work" },
     secondary: { label: "Let's talk", href: "#contact" },
-    resume: { label: "Résumé (PDF)", href: "[résumé PDF]" },
+    resume: { label: "Résumé (PDF)", href: "/Siddhartha_Chatterjee_Resume.pdf" },
   },
   reel: {
     poster: {
@@ -154,7 +154,7 @@ export const work = parseContent("work", Work, {
       caption: "Disha as it runs today · I built its 2019 frontend",
       title: "IRCTC AskDisha",
       summary: "The frontend for Disha, IRCTC's NLP-powered AI chatbot and India's largest.",
-      chips: ["Conversational AI", "[confirm stack]"],
+      chips: ["Conversational AI", "Angular", "TypeScript", "jQuery"],
     },
     {
       slug: "retail-platform",
@@ -444,13 +444,13 @@ export const contact = parseContent("contact", Contact, {
   person: {
     name: "Siddhartha Chatterjee",
     location: "Kolkata, IN · UTC+5:30 · EU/UK overlap",
-    portrait: { kind: "placeholder", label: "[IMG portrait 1:1]", ratio: "1 / 1" },
+    portrait: { kind: "image", src: "/media/portrait.webp", alt: "Siddhartha Chatterjee", ratio: "1 / 1" },
   },
   links: [
     { label: "chatterjeesid1993@gmail.com", hint: "Email ↗", href: "mailto:chatterjeesid1993@gmail.com" },
     { label: "linkedin.com/in/chatterjeesid", hint: "LinkedIn ↗", href: "https://www.linkedin.com/in/chatterjeesid/" },
     { label: "github.com/sidinsomniac", hint: "GitHub ↗", href: "https://github.com/sidinsomniac" },
-    { label: "Résumé (PDF)", hint: "Download ↓", href: "[résumé PDF]" },
+    { label: "Résumé (PDF)", hint: "Download ↓", href: "/Siddhartha_Chatterjee_Resume.pdf" },
     { label: "Book a 20-minute call", hint: "[CAL link] ↗", href: "[CAL link]" },
   ],
   form: {
