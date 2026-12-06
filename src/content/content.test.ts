@@ -2,15 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Accented, Href, findPlaceholders, Hero, Media, parseContent, RichText, Site, youtubeId } from "./schema.ts";
+import { Accented, Diagram, Href, findPlaceholders, Hero, Media, parseContent, RichText, Site, youtubeId } from "./schema.ts";
 import { claimViolations, strings } from "./claims.ts";
 import { site } from "./site.ts";
 
 const CONTENT_DIR = fileURLToPath(new URL("./", import.meta.url));
 // Every module that holds site copy. claims.ts holds the banned list itself; schema.ts holds rules.
-const contentFiles = readdirSync(CONTENT_DIR).filter(
-  (f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !["claims.ts", "schema.ts"].includes(f),
-);
+const contentFiles = [
+  ...readdirSync(CONTENT_DIR).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !["claims.ts", "schema.ts"].includes(f)),
+  ...readdirSync(new URL("./cases/", import.meta.url)).filter((f) => f.endsWith(".ts")).map((f) => `cases/${f}`),
+];
 
 // ---------- Schema rules ----------
 
@@ -132,5 +133,47 @@ test("site content holds no banned claim (raw files and parsed values)", async (
     assert.deepEqual(rawHits, [], file);
     const mod = (await import(new URL(file, import.meta.url).href)) as Record<string, unknown>;
     assert.deepEqual(strings(mod).flatMap(claimViolations), [], file);
+  }
+});
+
+// ---------- Case studies ----------
+
+test("a diagram edge must point at a node that exists, and nodes can't share a cell", () => {
+  const base = {
+    title: "x",
+    note: "Simplified",
+    caption: "x",
+    nodes: [
+      { id: "a", label: "A", col: 0, row: 0 },
+      { id: "b", label: "B", col: 1, row: 0 },
+    ],
+    edges: [{ from: "a", to: "b" }],
+  };
+  assert.ok(Diagram.safeParse(base).success);
+  assert.ok(!Diagram.safeParse({ ...base, edges: [{ from: "a", to: "ghost" }] }).success);
+  assert.ok(!Diagram.safeParse({ ...base, nodes: [base.nodes[0], { ...base.nodes[1], col: 0 }] }).success);
+});
+
+test("every card that names a slug points at a case study that exists", async () => {
+  const { work } = await import("./home.ts");
+  const { cases } = await import("./cases/index.ts");
+  const slugs = new Set(cases.map((c) => c.slug));
+  for (const slug of [...work.featured.map((p) => p.slug), ...work.more.items.flatMap((m) => (m.slug ? [m.slug] : []))]) {
+    if (["pestiary"].includes(slug)) continue; // client work without a page yet
+    assert.ok(slugs.has(slug), slug);
+  }
+});
+
+test("every image the content uses exists in public/ and stays within 400 KB", async () => {
+  const { statSync } = await import("node:fs");
+  const srcs = new Set<string>();
+  for (const file of contentFiles) {
+    const raw = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const m of raw.matchAll(/"(\/media\/[a-z0-9-]+\.(?:jpg|png|webp|avif|svg))"/g)) srcs.add(m[1]!);
+  }
+  assert.ok(srcs.size > 10);
+  for (const src of srcs) {
+    const size = statSync(new URL(`../../public${src}`, import.meta.url)).size;
+    assert.ok(size <= 400 * 1024, `${src} is ${Math.round(size / 1024)} KB`);
   }
 });

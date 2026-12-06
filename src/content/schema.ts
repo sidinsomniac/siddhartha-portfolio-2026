@@ -176,7 +176,7 @@ const Metric = z.object({ value: Text, label: Text });
 
 export const FeaturedProject = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
-  size: z.enum(["wide", "narrow", "full"]),
+  size: z.enum(["wide", "narrow", "full", "third"]),
   meta: Text,
   status: Status.optional(),
   barLabel: Text.optional(),
@@ -188,10 +188,14 @@ export const FeaturedProject = z.object({
   highlight: Metric.optional(),
   metrics: z.array(Metric).max(6).optional(),
   link: Link.optional(),
+  /** The live app, opened in a new tab. Only for projects that are hosted. */
+  play: Link.optional(),
   note: Text.optional(),
 });
 
 export const MoreBuild = z.object({
+  /** Set when the build has a case-study page. */
+  slug: z.string().regex(/^[a-z0-9-]+$/).optional(),
   title: Text,
   meta: Text,
   summary: Text,
@@ -204,6 +208,10 @@ export const MoreBuild = z.object({
 export const Work = z.object({
   header: SectionHeader,
   featured: z.array(FeaturedProject).min(1),
+  /** Label of the link from a card to its case-study page. */
+  read: Text,
+  /** Screen-reader suffix for links that open in a new tab. */
+  newTab: Text,
   more: z.object({ title: Text, lede: Text, items: z.array(MoreBuild) }),
 });
 
@@ -304,4 +312,84 @@ export const Privacy = z.object({
   deletion: z.object({ text: Text, email: Link, end: z.string() }),
   updated: Text,
   back: Link,
+});
+
+// ---------- Case-study pages (/work/<slug>) ----------
+
+/**
+ * A box-and-arrow architecture diagram, drawn as SVG at build time. Nodes sit in columns (left to
+ * right is the direction of flow) and optional rows. `note` says how far to trust it.
+ */
+export const Diagram = z
+  .object({
+    title: Text,
+    note: z.enum(["From the code", "Planned", "Simplified"]),
+    caption: Text,
+    nodes: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          label: Text.max(18, "keep node labels to 18 characters so they fit the box"),
+          detail: Text.max(22, "keep details to 22 characters so they fit the box").optional(),
+          col: z.number().int().min(0).max(5),
+          row: z.number().int().min(0).max(4),
+          kind: z.enum(["client", "service", "data", "external", "ai"]).default("service"),
+        }),
+      )
+      .min(2),
+    edges: z.array(z.object({ from: Text, to: Text, label: Text.max(22).optional() })).min(1),
+  })
+  .superRefine((d, ctx) => {
+    const ids = new Set(d.nodes.map((n) => n.id));
+    if (ids.size !== d.nodes.length) ctx.addIssue({ code: "custom", message: "node ids must be unique", path: ["nodes"] });
+    const cells = new Set(d.nodes.map((n) => `${n.col}:${n.row}`));
+    if (cells.size !== d.nodes.length) ctx.addIssue({ code: "custom", message: "two nodes share a cell", path: ["nodes"] });
+    d.edges.forEach((e, i) => {
+      for (const end of ["from", "to"] as const)
+        if (!ids.has(e[end])) ctx.addIssue({ code: "custom", message: `unknown node "${e[end]}"`, path: ["edges", i, end] });
+    });
+  });
+
+const CaseBlock = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("gallery"), heading: Text, images: z.array(Image).min(1).max(6), caption: Text.optional() }),
+  z.object({ kind: z.literal("metrics"), heading: Text, items: z.array(Metric).min(1).max(6) }),
+  z.object({ kind: z.literal("prose"), heading: Text, paragraphs: z.array(RichText).min(1) }),
+  z.object({ kind: z.literal("bullets"), heading: Text, lede: Text.optional(), items: z.array(RichText).min(1).max(8) }),
+  z.object({ kind: z.literal("diagram"), heading: Text, diagram: Diagram }),
+  z.object({ kind: z.literal("stack"), heading: Text, items: z.array(z.object({ name: Text, why: Text })).min(1) }),
+  z.object({ kind: z.literal("flow"), heading: Text, steps: z.array(z.object({ title: Text, text: Text })).min(2).max(8) }),
+]);
+
+export const CaseStudy = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  /** Position in Previous / Next. */
+  order: z.number().int().min(0),
+  /** Drafts render in development and are left out of the production build. */
+  draft: z.boolean().default(false),
+  meta: z.object({ title: Text.max(60), description: Text.max(155) }),
+  eyebrow: Text,
+  title: Text,
+  summary: Text,
+  facts: z.array(z.object({ label: Text, value: Text })).min(1).max(5),
+  hero: Image.extend({ caption: Text.optional() }).optional(),
+  /** The live app, for projects that are hosted. */
+  play: Link.optional(),
+  chips: z.array(Text).max(10),
+  blocks: z.array(CaseBlock).min(1),
+  note: Text.optional(),
+});
+
+export const CaseChrome = z.object({
+  kicker: Text,
+  play: Text,
+  prev: Text,
+  next: Text,
+  all: Link,
+  cta: z.object({ title: Text, text: Text, action: Link }),
+  diagramList: Text,
+  diagramScroll: Text,
+  enlarge: Text,
+  close: Text,
+  facts: Text,
+  notes: z.object({ "From the code": Text, Planned: Text, Simplified: Text }),
 });
