@@ -83,11 +83,11 @@ export const work = parseContent("work", Work, {
   },
   featured: [
     {
-      slug: "ops-dashboard",
+      slug: "tinyfold",
       size: "wide",
-      meta: "Client work · 2026",
-      status: { kind: "live", label: "Live app" },
-      barLabel: "owner-dashboard / analytics",
+      meta: "My own product · 2026",
+      status: { kind: "progress", label: "In progress" },
+      barLabel: "tinyfold / overview",
       visual: {
         kind: "pair",
         layout: "overlay",
@@ -95,35 +95,23 @@ export const work = parseContent("work", Work, {
           {
             kind: "image",
             src: "/media/ops-analytics.jpg",
-            alt: "Owner dashboard analytics: sales, orders, channel breakdown and the order fulfilment funnel, with brand names blurred",
+            alt: "Tinyfold Ops analytics: sales, orders, the channel breakdown and the order fulfilment funnel",
             ratio: "16 / 10",
             position: "left top",
           },
           {
             kind: "image",
             src: "/media/ops-overview.jpg",
-            alt: "Owner dashboard overview with the weekly sales trend",
+            alt: "Tinyfold Ops overview with the weekly sales trend",
             ratio: "16 / 10",
             position: "left top",
           },
         ],
       },
-      title: "An operations dashboard for a kidswear manufacturer",
-      summary:
-        "Sales, orders, inventory, stock alerts and the fulfilment funnel in one place, built for the owner rather than an analyst. Designed in Figma, then built to production.",
-      chips: ["Figma", "[confirm stack]"],
-      note: "Client and brand names blurred",
-    },
-    {
-      slug: "tinyfold",
-      size: "narrow",
-      meta: "My own product · 2026",
-      status: { kind: "progress", label: "In progress" },
-      barLabel: "tinyfold / ask",
-      visual: { kind: "concept", question: "Which products run out this week?", footnote: "Concept preview · seeded demo data" },
       title: "Tinyfold Ops",
-      summary: "An open-source operations dashboard with an AI assistant. Ask a business question in plain English, get a chart back.",
-      chips: ["Next.js", "TypeScript", "Postgres", "TanStack", "AI SDK"],
+      summary:
+        "An open-source operations dashboard for a made-up apparel maker, on synthetic data: KPIs, a 25,000-row orders grid, inventory and live order updates. Ask it a question in plain English and it answers with a chart.",
+      chips: ["Next.js", "TypeScript", "Postgres", "Drizzle", "Tailwind", "TanStack", "AI SDK"],
     },
     {
       slug: "medha",
@@ -143,7 +131,7 @@ export const work = parseContent("work", Work, {
     },
     {
       slug: "askdisha",
-      size: "wide",
+      size: "full",
       meta: "CoRover · 2019",
       visual: {
         kind: "image",
